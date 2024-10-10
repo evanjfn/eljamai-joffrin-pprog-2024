@@ -1,93 +1,75 @@
-# eljamai-joffrin-pprog-2024
+# 📅 Projet long 2024-2025 - M1 Informatique
+## ActivIdeas : Une application de gestion d'idées d'activités de groupe
 
+### 🔍 Problématique
 
+Il nous est tous déjà arrivés de sortir à plusieurs, et de ne pas savoir où manger le soir... de longs débats à n'en plus finir, chacun mettant en valeur son point de vue (goûts, budget, distance...).
 
-## Getting started
+Nous avons tous déjà été confrontés à l'organisation d'un voyage entre amis et à mettre du temps à se décider sur la date, la destination, le programme de nos journées...
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Nous proposons ainsi une solution à ce problème : une application mobile **Android**, **ActivIdeas**.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Son principe ? Vous proposer des idées d'activités selon vos goûts et votre historique. Un seul mot pour la décrire : **"collaborative"**. Avec un système de votes, chacun pourra participer à choisir une sortie, le tout avec des dates et un budget défini à l'avance.
 
-## Add your files
+### 🎯 Objectifs
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+**L'objectif principal du projet** est avant tout d'offrir une application intuitive pour organiser des événements en groupe, avec un système de gestion des participants, des votes et des dépenses partagées, en réseau (avec une base de données).
 
-```
-cd existing_repo
-git remote add origin https://moule.informatique.univ-paris-diderot.fr/team92/eljamai-joffrin-pprog-2024.git
-git branch -M main
-git push -uf origin main
-```
+**Les objectifs intermédiaires :**
+- 📱 Création de l'interface, configuration d'une base de données SQL sur un serveur distant.
+- 🗳️ Permettre la création d'événements en groupe avec un système de vote pour choisir les activités et les dates.
+- 💰 Intégration d'une fonctionnalité de gestion des dépenses partagées pour que chacun puisse maîtriser son budget.
+- 📅 Proposer une interface simple permettant de suivre les événements planifiés via un calendrier partagé.
+- 🎲 L'ajout d'une fonctionnalité de suggestion d'activités personnalisées pour le groupe en fonction des événements passés ou des préférences enregistrées localement.
 
-## Integrate with your tools
+**Les objectifs supplémentaires :**
+- 🔔 Des notifications en temps réel pour alerter les participants des résultats de vote ou des nouveaux événements créés.
+- 📍 L'utilisation d'un historique réel des lieux fréquentés avec la position GPS de l'appareil.
 
-- [ ] [Set up project integrations](https://moule.informatique.univ-paris-diderot.fr/team92/eljamai-joffrin-pprog-2024/-/settings/integrations)
+### 🧪 Testabilité
 
-## Collaborate with your team
+- ✅ Tests unitaires pour vérifier la création d'événements, la gestion des participants et les calculs de partage des dépenses.
+- 🧩 Tests fonctionnels pour s'assurer que les votes sont bien enregistrés et que les résultats sont visibles par tous les participants.
+- 🔄 Tests d'intégration continue via les CI/CD de GitLab afin de valider chaque push.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### 🌟 Originalité du projet
 
-## Test and Deploy
+Notre application **ActivIdeas** se distingue par :
+- Sa capacité à organiser facilement des événements en groupe avec des fonctionnalités natives pour gérer les participants, les votes et les dépenses, sans avoir besoin d'API externes pour l'essentiel des fonctionnalités.
+- Son efficacité et la simplicité, tout en offrant des suggestions d'activités basées sur une base de données remplie par l'utilisateur.
+- Le fait que l'approche est originale dans sa gestion en temps réel des votes et des résultats d'événements, tout en restant flexible, avec une synchronisation via un serveur externe sans être un simple "collage" d'API.
 
-Use the built-in continuous integration in GitLab.
+### ❓ Pourquoi ce n'est pas qu'un collage d'API ?
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+L'application est conçue pour fonctionner en grande partie sans dépendance à des API externes. Les principales fonctionnalités (création d'événements, gestion des votes, suivi des dépenses) sont gérées en local, et seules les opérations réseau pour synchroniser les données entre utilisateurs sont externalisées vers un serveur. L'intégration réseau est gérée en interne et non via des services tiers, garantissant que l'application reste majoritairement indépendante.
 
-***
+De plus, le serveur basé sur Unix sera géré et configuré par nos soins afin de permettre la mise en place d'une base de données PostgreSQL. Le schéma de données ainsi que les algorithmes de suggestions que nous pourrons faire seront également de notre fait.
 
-# Editing this README
+### 📅 Calendrier / jalons :
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+**Novembre 2024 :**
+- Mise en place du serveur, création de la base de données ainsi que de son schéma.
+- Développement de l'interface utilisateur pour la création et le suivi des événements.
 
-## Suggestions for a good README
+**Décembre 2024 - Janvier 2025 :**
+- Implémentation des appels réseau pour synchroniser les événements et les votes entre plusieurs utilisateurs.
+- Développement des fonctionnalités de gestion des dépenses en groupe.
+- Tests unitaires et fonctionnels.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+**Février 2025 :**
+- Intégration des notifications en temps réel pour informer les participants des nouveaux événements ou des résultats de vote.
+- Finalisation de la gestion des suggestions d'activités.
 
-## Name
-Choose a self-explaining name for your project.
+**Mars 2025 :**
+- Tests complets (fonctionnels, réseau, performances).
+- Correction des bugs et optimisation.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+**Avril 2025 :**
+- Tests finaux et mise en place des derniers ajustements.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+**Mai 2025 :**
+- Préparation de la soutenance.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### ✍️ Auteurs :
+- **Evan JOFFRIN** (22102052)
+- **Ali EL JAMAI** (22104439)
