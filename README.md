@@ -1,5 +1,5 @@
 # 📅 Projet long 2024-2025 - M1 Informatique
-## ActivIdeas : Une application de gestion d'idées d'activités de groupe
+## ActivIdeas : Une application de gestion de contraintes d'activités de groupe
 
 ### 🔍 Problématique
 
@@ -7,65 +7,75 @@ Il nous est tous déjà arrivés de sortir à plusieurs, et de ne pas savoir où
 
 Nous avons tous déjà été confrontés à l'organisation d'un voyage entre amis et à mettre du temps à se décider sur la date, la destination, le programme de nos journées...
 
-Nous proposons ainsi une solution à ce problème : une application mobile **Android**, **ActivIdeas**.
+Comment concilier les contraintes de chacun tout en prenant des décisions optimales pour l'ensemble du groupe ? **ActivIdeas**, l'application mobile **Android** que nous créerions, se propose d'être la solution à ce problème.
 
-Son principe ? Vous proposer des idées d'activités selon vos goûts et votre historique. Un seul mot pour la décrire : **"collaborative"**. Avec un système de votes, chacun pourra participer à choisir une sortie, le tout avec des dates et un budget défini à l'avance.
+Son principe ? Chaque participant exprime ses préférences et ses contraintes (disponibilités en termes de dates / heures, budget, compatibilités...) et l'application sélectionne une ou plusieurs suggestions d'activités (parmi celles proposées par les utilisateurs), optimisées pour maximiser la satisfaction du groupe, en mettant l'accent sur la collaboration.
+
+Comment ? En **Kotlin** pour programmer l'application et son interface, avec **Prolog** pour modéliser les contraintes afin de trouver la ou les meilleurs activités pour le groupe selon des critères personnalisables.
 
 ### 🎯 Objectifs
 
-**L'objectif principal du projet** est avant tout d'offrir une application intuitive pour organiser des événements en groupe, avec un système de gestion des participants, des votes et des dépenses partagées, en réseau (avec une base de données).
+**L'objectif principal du projet** est avant tout d'offrir une application innovante et intuitive qui modélise les contraintes d'un groupe et qui utilise des outils logiques (**Prolog**) pour résoudre les conflits de contraintes et priorise des critères selon les besoins des utilisateurs, tout en proposant des activités optimales.
 
 **Les objectifs intermédiaires :**
-- 📱 Création de l'interface, configuration d'une base de données SQL sur un serveur distant.
-- 🗳️ Permettre la création d'événements en groupe avec un système de vote pour choisir les activités et les dates.
-- 💰 Intégration d'une fonctionnalité de gestion des dépenses partagées pour que chacun puisse maîtriser son budget.
-- 📅 Proposer une interface simple permettant de suivre les événements planifiés via un calendrier partagé.
-- 🎲 L'ajout d'une fonctionnalité de suggestion d'activités personnalisées pour le groupe en fonction des événements passés ou des préférences enregistrées localement.
+- 📱 Création d'une interface intuitive pour saisir les contraintes et afficher les résultats.
+- 🧮 Intégrer un moteur de contraintes basé sur **Prolog** pour modéliser et résoudre des contraintes complexes (qu'il s'agisse de disponiblités, de budgets, ou de compatibilités entre les participants).
+- ⚙️ Développer un algorithme permettant de prioriser certains critères (par exemple maximiser le nombre de participants disponibles ou minimiser le coût total).
+- 💻 Créer une base de données distante pour stocker les contraintes, les résultats, et les historiques d’activités.
 
 **Les objectifs supplémentaires :**
-- 🔔 Des notifications en temps réel pour alerter les participants des résultats de vote ou des nouveaux événements créés.
-- 📍 L'utilisation d'un historique réel des lieux fréquentés avec la position GPS de l'appareil.
+- 🔔 Des notifications en temps réel pour alerter les participants des activités proposées ou des modifications de contraintes.
 
 ### 🧪 Testabilité
 
-- ✅ Tests unitaires pour vérifier la création d'événements, la gestion des participants et les calculs de partage des dépenses.
-- 🧩 Tests fonctionnels pour s'assurer que les votes sont bien enregistrés et que les résultats sont visibles par tous les participants.
+- ✅ Tests unitaires pour vérifier la saisie des contraintes, leur cohérence, la génération de résultats optimaux et la prise en compte des caractères de priorisation.
+- 🧩 Tests fonctionnels pour s'assurer que les interactions entre participants fonctionnent, et pour valider l'intégrité des contraintes et la cohérence des suggestions d'activités renvoyées.
 - 🔄 Tests d'intégration continue via les CI/CD de GitLab afin de valider chaque push.
 
 ### 🌟 Originalité du projet
 
 Notre application **ActivIdeas** se distingue par :
-- Sa capacité à organiser facilement des événements en groupe avec des fonctionnalités natives pour gérer les participants, les votes et les dépenses, sans avoir besoin d'API externes pour l'essentiel des fonctionnalités.
-- Son efficacité et la simplicité, tout en offrant des suggestions d'activités basées sur une base de données remplie par l'utilisateur.
-- Le fait que l'approche est originale dans sa gestion en temps réel des votes et des résultats d'événements, tout en restant flexible, avec une synchronisation via un serveur externe sans être un simple "collage" d'API.
+- Son approche collaborative basée sur des outils logiques connus (**Prolog**) pour résoudre des contraintes complexes en fonction des préférences de chacun.
+- La possibilité de prioriser différents critères pour s'adapter à chaque groupe.
+- L'autonomie et l'indépendance des fonctionnalités et de l'application, conçues pour ne dépendre d'aucune API si ce n'est les API d'Android pour la partie graphique et l'interface de l'application.
 
 ### ❓ Pourquoi ce n'est pas qu'un collage d'API ?
 
-L'application est conçue pour fonctionner en grande partie sans dépendance à des API externes. Les principales fonctionnalités (création d'événements, gestion des votes, suivi des dépenses) sont gérées en local, et seules les opérations réseau pour synchroniser les données entre utilisateurs sont externalisées vers un serveur. L'intégration réseau est gérée en interne et non via des services tiers, garantissant que l'application reste majoritairement indépendante.
-
-De plus, le serveur basé sur Unix sera géré et configuré par nos soins afin de permettre la mise en place d'une base de données PostgreSQL. Le schéma de données ainsi que les algorithmes de suggestions que nous pourrons faire seront également de notre fait.
+L'application est conçue pour fonctionner en grande partie sans dépendance à des API externes (hormis API Android & graphiques).
+- La modélisation originale et le moteur de contraintes basé sur Prolog que nous intégrerons directement dans Kotlin nous permet en effet de ne pas dépendre d'autres bibliothèques ou services.
+- La modélisation des contraintes de groupe sont conçues par notre binôme, et les algorithmes de priorisation des résultats sont personnalisés pour notre application.
+- Les appels réseaux à la base de données servent uniquement à synchroniser les données entre utilisateurs et à stocker les données sur un serveur distant que nous hébergerons.
+- Le serveur basé sur Unix sera géré et configuré par nos soins afin de permettre la mise en place d'une base de données PostgreSQL. Le schéma de données sera également de notre fait.
 
 ### 📅 Calendrier / jalons :
 
-**Novembre 2024 :**
+**Décembre 2024 :**
+- Apprentissage de Prolog.
 - Mise en place du serveur, création de la base de données ainsi que de son schéma.
-- Développement de l'interface utilisateur pour la création et le suivi des événements.
+- Définition des contraintes à gérer (en termes de disponibilités, budgets, compatibilités entre participants, priorités).
+- Développement de l'interface utilisateur pour saisir les contraintes.
+- Mise en place CI/CD GitLab.
 
-**Décembre 2024 - Janvier 2025 :**
-- Implémentation des appels réseau pour synchroniser les événements et les votes entre plusieurs utilisateurs.
-- Développement des fonctionnalités de gestion des dépenses en groupe.
-- Tests unitaires et fonctionnels.
+**Janvier 2025 :**
+- Intégration de Prolog à l'application.
+- Implémentation de la modélisation initiale des contraintes en Prolog et développement des premiers algorithmes pour résoudre des cas simples.
+- Tests unitaires pour valider l'intégration entre Kotlin et Prolog.
 
 **Février 2025 :**
-- Intégration des notifications en temps réel pour informer les participants des nouveaux événements ou des résultats de vote.
-- Finalisation de la gestion des suggestions d'activités.
+- Développement des appels réseau pour synchroniser les contraintes entre utilisateurs.
+- Ajout des fonctionnalités avancées dans Prolog (gestion de conflits, priorisation des critères choisis par l'utilisateur...).
+- Affichage des résultats optimaux dans l’application (interface utilisateur pour visualiser les sélections d'activités renvoyées).
+- Tests fonctionnels sur les scénarios courants d’utilisation (résolution de conflits, synchronisation réseau).
 
 **Mars 2025 :**
-- Tests complets (fonctionnels, réseau, performances).
-- Correction des bugs et optimisation.
+- Intégration des notifications en temps réel pour informer les participants des propositions et mises à jour.
+- Correction des bugs et optimisation de l'application (aussi bien au niveau interface graphique que technique).
+- Tests complets (fonctionnels, réseau, Prolog).
 
 **Avril 2025 :**
 - Tests finaux et mise en place des derniers ajustements.
+- Finalisation de la gestion des données (sauvegarde des activités passées pour réutilisation par exemple).
+- Correction des bugs et optimisation.
 
 **Mai 2025 :**
 - Préparation de la soutenance.
