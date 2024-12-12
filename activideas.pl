@@ -32,3 +32,25 @@ compatible(P1, P2) :-
 preference_compatible(Personne, Activite) :-
     participant(Personne, _, _, _, Preferences),
     member(Activite, Preferences).
+
+% Peut participer
+peut_participer(Personne, Activite) :-
+    budget_suffisant(Personne, Activite),
+    disponibilites_compatibles(Personne, Activite),
+    preference_compatible(Personne, Activite).
+
+% Activité possible pour un groupe
+activite_possible_pour_groupe(Groupe, Activite) :-
+    activite(Activite, _, _, _),
+    forall(member(Personne, Groupe), peut_participer(Personne, Activite)),
+    groupe_compatible(Groupe).
+
+% Compatibilité dans un groupe
+groupe_compatible([P1, P2 | Reste]) :-
+    compatible(P1, P2),
+    groupe_compatible([P2 | Reste]).
+groupe_compatible([_]).
+
+% Suggestions d activités pour un groupe
+suggere_activites(Groupe, Suggestions) :-
+    findall(Activite, activite_possible_pour_groupe(Groupe, Activite), Suggestions).
