@@ -147,7 +147,6 @@ transport_compatible(Personne, Activite) :-
     intersection(ModesTransportPerso, ModesTransportActivite, Intersection),
     Intersection \= [].
 
-% TODO REVOIR
 % age_suffisant(Personne, Activite)
 % Vrai si l'âge du participant est supérieur ou égal à l'âge minimum requis pour l'activité
 age_suffisant(Personne, Activite) :-
