@@ -8,6 +8,12 @@ DROP TABLE IF EXISTS participants_modes_transport CASCADE;
 DROP TABLE IF EXISTS participants_langues CASCADE;
 DROP TABLE IF EXISTS participants_activites_passees CASCADE;
 
+DROP TABLE IF EXISTS activites_creneaux CASCADE;
+DROP TABLE IF EXISTS activites_allergies CASCADE;
+DROP TABLE IF EXISTS activites_regimes CASCADE;
+DROP TABLE IF EXISTS activites_modes_transport CASCADE;
+DROP TABLE IF EXISTS activites_langues CASCADE;
+
 DROP TABLE IF EXISTS participants CASCADE;
 DROP TABLE IF EXISTS activites CASCADE;
 
@@ -159,4 +165,59 @@ CREATE TABLE activites (
     distance_moyenne   INT             NOT NULL CHECK (distance_moyenne >= 0),
     participation_max_pers INT         NOT NULL CHECK (participation_max_pers >= 0),
     age_min            INT             NOT NULL CHECK (age_min >= 0)
+);
+
+
+-------------------------------------------------------------------------------
+-- Table de liaison "activites_creneaux"
+-- Stocke les jours de la semaine où l'activité est possible.
+CREATE TABLE activites_creneaux (
+    activite_id    INT          NOT NULL,
+    jour           jour_semaine NOT NULL,
+    PRIMARY KEY (activite_id, jour),
+    FOREIGN KEY (activite_id) REFERENCES activites(activite_id) ON DELETE CASCADE
+);
+
+
+-------------------------------------------------------------------------------
+-- Table de liaison "activites_allergies"
+-- Stocke la liste des allergènes  pour une activité (gluten, lactose...)
+CREATE TABLE activites_allergies (
+    activite_id    INT   NOT NULL,
+    allergie       TEXT  NOT NULL,
+    PRIMARY KEY (activite_id, allergie),
+    FOREIGN KEY (activite_id) REFERENCES activites(activite_id) ON DELETE CASCADE
+);
+
+
+-------------------------------------------------------------------------------
+-- Table de liaison "activites_regimes"
+-- Stocke la liste des régimes alimentaires pour une activité (vegetarien, halal...)
+CREATE TABLE activites_regimes (
+    activite_id    INT   NOT NULL,
+    regime         TEXT  NOT NULL,
+    PRIMARY KEY (activite_id, regime),
+    FOREIGN KEY (activite_id) REFERENCES activites(activite_id) ON DELETE CASCADE
+);
+
+
+-------------------------------------------------------------------------------
+-- Table de liaison "activites_modes_transport"
+-- Stocke les modes de transport possibles pour l'activité (voiture, vélo...)
+CREATE TABLE activites_modes_transport (
+    activite_id     INT   NOT NULL,
+    mode_transport  TEXT  NOT NULL,
+    PRIMARY KEY (activite_id, mode_transport),
+    FOREIGN KEY (activite_id) REFERENCES activites(activite_id) ON DELETE CASCADE
+);
+
+
+-------------------------------------------------------------------------------
+-- Table de liaison "activites_langues"
+-- Stocke les langues requises pour l'activité (francais, anglais...)
+CREATE TABLE activites_langues (
+    activite_id   INT   NOT NULL,
+    langue        TEXT  NOT NULL,
+    PRIMARY KEY (activite_id, langue),
+    FOREIGN KEY (activite_id) REFERENCES activites(activite_id) ON DELETE CASCADE
 );
