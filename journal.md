@@ -34,3 +34,33 @@ Revenir la prochaine fois pour avoir l'avis d'un collègue (je n'arrive pas à �
 [ ] Faire un MWE dans le langage mobile de votre choix (Kotlin ?)
 
 [ ] Implémentation rapide de comment stocker les contraintes de chaque utilisateur (quelle BDD ? -> en réalité, tous les choix vont être sensiblement équivalents)
+
+# 29/01/2025
+
+Fait :
+
+[x] Rajouter des idées de contraintes en plus. Idées en vrac :
+	- langues parlées
+	- allergies
+	- moyens de transports utilisables
+	- ...
+	
+[x] Faire un MWE dans le langage mobile de votre choix (Kotlin ?)
+(c'était déjà là)
+
+[X] Implémentation rapide de comment stocker les contraintes de chaque utilisateur (quelle BDD ? -> en réalité, tous les choix vont être sensiblement équivalents)
+-> script SQL
+
+Discussions
+
+- CI sur gitlab
+
+À faire :
+
+[ ] écrire script CI
+[ ] faire tourner un exemple de Prolog sur Android (à vous de choisir le moyen technique)
+[ ] configurer une instance de PostgreSQL
+[ ] interrogation d'une BD Postgre depuis Android
+([ ] mock/UI android) -> moins prioritaire
+
+
