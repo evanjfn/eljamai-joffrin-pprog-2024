@@ -3,45 +3,207 @@ package fr.team92.pprog2024
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import fr.team92.pprog2024.ui.theme.Eljamaijoffrinpprog2024Theme
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.*
+import fr.team92.pprog2024.ui.components.ActivityForm
+import fr.team92.pprog2024.ui.components.PersonForm
+
+sealed class Screen(val route: String, val label: String, val icon: @Composable () -> Unit) {
+    object Console : Screen("console", "Console", { Icon(Icons.Default.Edit, contentDescription = "Console") })
+    object Persons : Screen("persons", "Personnes", { Icon(Icons.Default.Person, contentDescription = "Personnes") })
+    object Activities : Screen("activities", "Activités", { Icon(Icons.Default.DateRange, contentDescription = "Activités") })
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
-            Eljamaijoffrinpprog2024Theme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+            MaterialTheme {
+                MainScreen()
             }
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+fun MainScreen() {
+    val navController = rememberNavController()
+    val screens = listOf(Screen.Console, Screen.Persons, Screen.Activities)
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                val currentRoute = currentRoute(navController)
+                screens.forEach { screen ->
+                    NavigationBarItem(
+                        icon = { screen.icon() },
+                        label = { Text(screen.label) },
+                        selected = currentRoute == screen.route,
+                        onClick = {
+                            navController.navigate(screen.route) {
+                                popUpTo(navController.graph.startDestinationRoute!!) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = Screen.Console.route,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(Screen.Console.route) { ConsoleScreen() }
+            composable(Screen.Persons.route) { PersonsScreen() }
+            composable(Screen.Activities.route) { ActivitiesScreen() }
+        }
+    }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
-    Eljamaijoffrinpprog2024Theme {
-        Greeting("Android")
+fun currentRoute(navController: NavHostController): String? {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    return navBackStackEntry?.destination?.route
+}
+
+@Composable
+fun ConsoleScreen() {
+    var inputText by remember { mutableStateOf("") }
+    val messages = remember { mutableStateListOf<String>() }
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text("Console", style = MaterialTheme.typography.headlineMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        Card(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
+            LazyColumn(modifier = Modifier.padding(8.dp)) {
+                items(messages) { message ->
+                    Text(message)
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(modifier = Modifier.fillMaxWidth()) {
+            TextField(
+                value = inputText,
+                onValueChange = { inputText = it },
+                modifier = Modifier.weight(1f),
+                placeholder = { Text("Entrez une commande") }
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(onClick = {
+                if (inputText.isNotBlank()) {
+                    messages.add(inputText)
+                    inputText = ""
+                }
+            }) { Text("Envoyer") }
+        }
+    }
+}
+
+@Composable
+fun PersonsScreen() {
+    val persons = remember { mutableStateListOf<MutableMap<String, String>>() }
+    var showDialog by remember { mutableStateOf(false) }
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text("Personnes", style = MaterialTheme.typography.headlineMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        LazyColumn(modifier = Modifier.weight(1f)) {
+            items(persons) { person ->
+                PersonRow(person) { persons.remove(person) }
+            }
+        }
+        Button(onClick = { showDialog = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("Ajouter une personne")
+        }
+    }
+    if (showDialog) {
+        PersonForm(
+            onDismiss = { showDialog = false },
+            onSave = { newPerson ->
+                persons.add(newPerson)
+                showDialog = false
+            }
+        )
+    }
+}
+
+@Composable
+fun PersonRow(person: MutableMap<String, String>, onDelete: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                Text(person["name"] ?: "", style = MaterialTheme.typography.titleMedium)
+                Text("Budget : ${person["budget"]}")
+            }
+            IconButton(onClick = onDelete) {
+                Icon(imageVector = Icons.Default.Delete, contentDescription = "Supprimer")
+            }
+        }
+    }
+}
+
+@Composable
+fun ActivitiesScreen() {
+    val activities = remember { mutableStateListOf<MutableMap<String, String>>() }
+    var showDialog by remember { mutableStateOf(false) }
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text("Activités", style = MaterialTheme.typography.headlineMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        LazyColumn(modifier = Modifier.weight(1f)) {
+            items(activities) { activity ->
+                ActivityRow(activity) { activities.remove(activity) }
+            }
+        }
+        Button(onClick = { showDialog = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("Ajouter une activité")
+        }
+    }
+    if (showDialog) {
+        ActivityForm(
+            onDismiss = { showDialog = false },
+            onSave = { newActivity ->
+                activities.add(newActivity)
+                showDialog = false
+            }
+        )
+    }
+}
+
+@Composable
+fun ActivityRow(activity: MutableMap<String, String>, onDelete: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+            Text(activity["name"] ?: "", style = MaterialTheme.typography.titleMedium)
+            Text("Prix : ${activity["price"]}")
+            Text("Contraintes : ${activity["constraints"] ?: "Aucune"}")
+        }
+        IconButton(onClick = onDelete) {
+            Icon(imageVector = Icons.Default.Delete, contentDescription = "Supprimer")
+        }
     }
 }
