@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -146,19 +147,44 @@ fun PersonsScreen() {
 @Composable
 fun PersonRow(person: MutableMap<String, String>, onDelete: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        shape = MaterialTheme.shapes.medium,
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     ) {
         Row(
-            modifier = Modifier.padding(16.dp).fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                Text(person["name"] ?: "", style = MaterialTheme.typography.titleMedium)
-                Text("Budget : ${person["budget"]}")
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = person["name"] ?: "Inconnu",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = "Âge : ${person["age"] ?: "-"}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = "Budget : ${person["budget"] ?: "-"}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                person["disponibilites"]?.let {
+                    Text(
+                        text = "Disponibilités : $it",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
             IconButton(onClick = onDelete) {
-                Icon(imageVector = Icons.Default.Delete, contentDescription = "Supprimer")
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Supprimer"
+                )
             }
         }
     }
@@ -194,16 +220,55 @@ fun ActivitiesScreen() {
 @Composable
 fun ActivityRow(activity: MutableMap<String, String>, onDelete: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        shape = MaterialTheme.shapes.medium,
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
-            Text(activity["name"] ?: "", style = MaterialTheme.typography.titleMedium)
-            Text("Prix : ${activity["price"]}")
-            Text("Contraintes : ${activity["constraints"] ?: "Aucune"}")
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = activity["name"] ?: "Inconnue",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "Prix : ${activity["price"] ?: "-"}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = "Durée : ${activity["duree"] ?: "-"}h",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            Text(
+                text = "Créneaux : ${activity["creneaux"] ?: "-"}",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Text(
+                text = "Intensité : ${activity["intensite"] ?: "-"}",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Text(
+                text = "Lieu : ${activity["lieu"] ?: "-"}",
+                style = MaterialTheme.typography.bodySmall
+            )
         }
-        IconButton(onClick = onDelete) {
-            Icon(imageVector = Icons.Default.Delete, contentDescription = "Supprimer")
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.End
+        ) {
+            IconButton(onClick = onDelete) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Supprimer"
+                )
+            }
         }
     }
 }
