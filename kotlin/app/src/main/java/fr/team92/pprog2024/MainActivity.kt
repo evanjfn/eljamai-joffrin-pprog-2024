@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
+import fr.team92.pprog2024.prolog.PrologConsole
 import fr.team92.pprog2024.ui.components.ActivityForm
 import fr.team92.pprog2024.ui.components.PersonForm
 
@@ -85,6 +86,8 @@ fun currentRoute(navController: NavHostController): String? {
 fun ConsoleScreen() {
     var inputText by remember { mutableStateOf("") }
     val messages = remember { mutableStateListOf<String>() }
+    val prologConsole = remember { PrologConsole() }
+
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text("Console", style = MaterialTheme.typography.headlineMedium)
         Spacer(modifier = Modifier.height(8.dp))
@@ -109,7 +112,9 @@ fun ConsoleScreen() {
             Spacer(modifier = Modifier.width(8.dp))
             Button(onClick = {
                 if (inputText.isNotBlank()) {
-                    messages.add(inputText)
+                    val result = prologConsole.query(inputText)
+                    messages.add("?- $inputText")
+                    messages.add(result)
                     inputText = ""
                 }
             }) { Text("Envoyer") }

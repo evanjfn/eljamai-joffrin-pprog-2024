@@ -8,6 +8,12 @@ espressoCore = "3.5.1"
 lifecycleRuntimeKtx = "2.6.1"
 activityCompose = "1.8.0"
 composeBom = "2024.04.01"
+tuprolog = "3.3.0"
+tuprologVersion = "3.3.0"
+xpCore = "0.12.4"
+solveClassic = "1.0.4"
+tuprologParser = "3.4.0"
+tuprologCore = "3.4.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -24,6 +30,12 @@ androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-toolin
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
+tuprolog = { group = "io.github.ugoslab", name = "tuprolog", version.ref = "tuprolog" }
+it-tuprolog = { group = "it.unibo.alice.tuprolog", name = "tuprolog", version.ref = "tuprologVersion" }
+xp-core = { group = "it.unibo.tuprolog", name = "2p-core", version.ref = "xpCore" }
+solve-classic = { group = "it.unibo.tuprolog", name = "solve-classic", version.ref = "solveClassic" }
+tuprolog-parser = { group = "it.unibo.tuprolog", name = "tuprolog-parser", version.ref = "tuprologParser" }
+tuprolog-core = { group = "it.unibo.tuprolog", name = "tuprolog-core", version.ref = "tuprologCore" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
