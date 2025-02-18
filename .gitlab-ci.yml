@@ -26,7 +26,8 @@ lintDebug:
   interruptible: true
   stage: build
   script:
-    - ${ANDROID_PROJECT_FOLDER}/./gradlew -Pci --console=plain :app:lintDebug -PbuildDir=lint
+    - ${ANDROID_PROJECT_FOLDER}/gradlew -Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.http.socketTimeout=60000 -Pci --console=plain :app:lintDebug -PbuildDir=lint
+
   artifacts:
     paths:
       - ${ANDROID_PROJECT_FOLDER}/app/lint/reports/lint-results-debug.html
@@ -47,4 +48,4 @@ debugTests:
   interruptible: true
   stage: test
   script:
-    - ${ANDROID_PROJECT_FOLDER}/./gradlew -Pci --console=plain :app:testDebug
+    - ${ANDROID_PROJECT_FOLDER}/gradlew -Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.http.socketTimeout=60000 -Pci --console=plain :app:testDebug
