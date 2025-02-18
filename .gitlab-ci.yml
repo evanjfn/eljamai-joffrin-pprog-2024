@@ -1,4 +1,4 @@
-image: eclipse-temurin:17-jdk-jammy
+image: gradle:8.10.2-jdk17
 
 variables:
   ANDROID_COMPILE_SDK: "35"
@@ -20,14 +20,12 @@ before_script:
   - sdkmanager "platforms;android-${ANDROID_COMPILE_SDK}"
   - sdkmanager "platform-tools"
   - sdkmanager "build-tools;${ANDROID_BUILD_TOOLS}"
-  - chmod +x ${ANDROID_PROJECT_FOLDER}/./gradlew
 
 lintDebug:
   interruptible: true
   stage: build
   script:
-    - ${ANDROID_PROJECT_FOLDER}/gradlew -Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.http.socketTimeout=60000 -Pci --console=plain :app:lintDebug -PbuildDir=lint
-
+    - gradle -p ${ANDROID_PROJECT_FOLDER} -Pci --console=plain :app:lintDebug -PbuildDir=lint
   artifacts:
     paths:
       - ${ANDROID_PROJECT_FOLDER}/app/lint/reports/lint-results-debug.html
@@ -38,7 +36,7 @@ assembleDebug:
   interruptible: true
   stage: build
   script:
-    - ${ANDROID_PROJECT_FOLDER}/./gradlew assembleDebug
+    - gradle -p ${ANDROID_PROJECT_FOLDER} assembleDebug
   artifacts:
     paths:
       - ${ANDROID_PROJECT_FOLDER}/app/build/outputs/
@@ -48,4 +46,4 @@ debugTests:
   interruptible: true
   stage: test
   script:
-    - ${ANDROID_PROJECT_FOLDER}/gradlew -Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.http.socketTimeout=60000 -Pci --console=plain :app:testDebug
+    - gradle -p ${ANDROID_PROJECT_FOLDER} -Pci --console=plain :app:testDebug
