@@ -57,10 +57,17 @@ Discussions
 
 À faire :
 
-[ ] écrire script CI
-[ ] faire tourner un exemple de Prolog sur Android (à vous de choisir le moyen technique)
-[ ] configurer une instance de PostgreSQL
+[~] écrire script CI
+[~] faire tourner un exemple de Prolog sur Android (à vous de choisir le moyen technique)
+[  ] configurer une instance de PostgreSQL
 [ ] interrogation d'une BD Postgre depuis Android
 ([ ] mock/UI android) -> moins prioritaire
 
+# 19/02/2025 Aubian
 
+2 problèmes : la CI marche pas (je ne sais pas vous aider), appeller Prolog depuis Android est complexe. Compiler en local ne semble pas réaliste.
+Il existe tuprolog, mais pas facile à utiliser. Au pire, ils peuvent faire des requêtes sur un serveur (plein de défauts)
+
+[ ] essayer de faire marcher la CI sur un autre gitlab, si ça marche alors que ça ne marche pas avec Moule, contacter Laurent Pietroni
+[ ] essayer de faire marcher tuprolog (au pire faire des requêtes serveur)
+[ ] configurer et interroger un BDD postgreSQL
