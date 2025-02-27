@@ -20,7 +20,8 @@ before_script:
   - sdkmanager "platforms;android-${ANDROID_COMPILE_SDK}"
   - sdkmanager "platform-tools"
   - sdkmanager "build-tools;${ANDROID_BUILD_TOOLS}"
-  - chmod +x ${ANDROID_PROJECT_FOLDER}/./gradlew
+  - cd ${ANDROID_PROJECT_FOLDER}
+  - chmod +x ./gradlew
 
 lintDebug:
   tags:
@@ -30,7 +31,8 @@ lintDebug:
   interruptible: true
   stage: build
   script:
-    - ${ANDROID_PROJECT_FOLDER}/./gradlew -Pci --console=plain :app:lintDebug -PbuildDir=lint
+    - cd ${ANDROID_PROJECT_FOLDER}
+    - ./gradlew --settings-file=settings.gradle.kts -Pci --console=plain :app:lintDebug -PbuildDir=lint
   artifacts:
     paths:
       - ${ANDROID_PROJECT_FOLDER}/app/lint/reports/lint-results-debug.html
@@ -45,7 +47,8 @@ assembleDebug:
   interruptible: true
   stage: build
   script:
-    - ${ANDROID_PROJECT_FOLDER}/./gradlew assembleDebug
+    - cd ${ANDROID_PROJECT_FOLDER}
+    - ./gradlew --settings-file=settings.gradle.kts assembleDebug
   artifacts:
     paths:
       - ${ANDROID_PROJECT_FOLDER}/app/build/outputs/
@@ -59,4 +62,5 @@ debugTests:
   interruptible: true
   stage: test
   script:
-    - ${ANDROID_PROJECT_FOLDER}/./gradlew -Pci --console=plain :app:testDebug
+    - cd ${ANDROID_PROJECT_FOLDER}
+    - ./gradlew --settings-file=settings.gradle.kts -Pci --console=plain :app:testDebug
