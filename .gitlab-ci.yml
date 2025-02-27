@@ -1,4 +1,4 @@
-image: gradle:8.10.2-jdk17
+image: eclipse-temurin:17-jdk-jammy
 
 variables:
   ANDROID_COMPILE_SDK: "35"
@@ -20,12 +20,17 @@ before_script:
   - sdkmanager "platforms;android-${ANDROID_COMPILE_SDK}"
   - sdkmanager "platform-tools"
   - sdkmanager "build-tools;${ANDROID_BUILD_TOOLS}"
+  - chmod +x ${ANDROID_PROJECT_FOLDER}/./gradlew
 
 lintDebug:
+  tags:
+    - ci-cd
+    - docker
+    - truenas
   interruptible: true
   stage: build
   script:
-    - gradle -p ${ANDROID_PROJECT_FOLDER} -Pci --console=plain :app:lintDebug -PbuildDir=lint
+    - ${ANDROID_PROJECT_FOLDER}/./gradlew -Pci --console=plain :app:lintDebug -PbuildDir=lint
   artifacts:
     paths:
       - ${ANDROID_PROJECT_FOLDER}/app/lint/reports/lint-results-debug.html
@@ -33,17 +38,25 @@ lintDebug:
     when: always
 
 assembleDebug:
+  tags:
+    - ci-cd
+    - docker
+    - truenas
   interruptible: true
   stage: build
   script:
-    - gradle -p ${ANDROID_PROJECT_FOLDER} assembleDebug
+    - ${ANDROID_PROJECT_FOLDER}/./gradlew assembleDebug
   artifacts:
     paths:
       - ${ANDROID_PROJECT_FOLDER}/app/build/outputs/
 
 debugTests:
   needs: [lintDebug, assembleDebug]
+  tags:
+    - ci-cd
+    - docker
+    - truenas
   interruptible: true
   stage: test
   script:
-    - gradle -p ${ANDROID_PROJECT_FOLDER} -Pci --console=plain :app:testDebug
+    - ${ANDROID_PROJECT_FOLDER}/./gradlew -Pci --console=plain :app:testDebug
