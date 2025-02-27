@@ -31,11 +31,10 @@ lintDebug:
   interruptible: true
   stage: build
   script:
-    - cd ${ANDROID_PROJECT_FOLDER}
     - ./gradlew --settings-file=settings.gradle.kts -Pci --console=plain :app:lintDebug -PbuildDir=lint
   artifacts:
     paths:
-      - ${ANDROID_PROJECT_FOLDER}/app/lint/reports/lint-results-debug.html
+      - app/lint/reports/lint-results-debug.html
     expose_as: "lint-report"
     when: always
 
@@ -47,11 +46,10 @@ assembleDebug:
   interruptible: true
   stage: build
   script:
-    - cd ${ANDROID_PROJECT_FOLDER}
     - ./gradlew --settings-file=settings.gradle.kts assembleDebug
   artifacts:
     paths:
-      - ${ANDROID_PROJECT_FOLDER}/app/build/outputs/
+      - app/build/outputs/
 
 debugTests:
   needs: [lintDebug, assembleDebug]
@@ -62,5 +60,4 @@ debugTests:
   interruptible: true
   stage: test
   script:
-    - cd ${ANDROID_PROJECT_FOLDER}
     - ./gradlew --settings-file=settings.gradle.kts -Pci --console=plain :app:testDebug
