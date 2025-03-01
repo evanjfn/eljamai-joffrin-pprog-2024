@@ -26,8 +26,6 @@ before_script:
 lintDebug:
   tags:
     - ci-cd
-    - docker
-    - truenas
   interruptible: true
   stage: build
   script:
@@ -41,8 +39,6 @@ lintDebug:
 assembleDebug:
   tags:
     - ci-cd
-    - docker
-    - truenas
   interruptible: true
   stage: build
   script:
@@ -55,8 +51,6 @@ debugTests:
   needs: [lintDebug, assembleDebug]
   tags:
     - ci-cd
-    - docker
-    - truenas
   interruptible: true
   stage: test
   script:
