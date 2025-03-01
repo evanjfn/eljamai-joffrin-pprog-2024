@@ -14,6 +14,9 @@ xpCore = "0.12.4"
 solveClassic = "1.0.4"
 tuprologParser = "3.4.0"
 tuprologCore = "3.4.0"
+solve = "1.0.4"
+core = "1.0.4"
+parserTheoryJvm = "1.0.4"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -36,6 +39,9 @@ xp-core = { group = "it.unibo.tuprolog", name = "2p-core", version.ref = "xpCore
 solve-classic = { group = "it.unibo.tuprolog", name = "solve-classic", version.ref = "solveClassic" }
 tuprolog-parser = { group = "it.unibo.tuprolog", name = "tuprolog-parser", version.ref = "tuprologParser" }
 tuprolog-core = { group = "it.unibo.tuprolog", name = "tuprolog-core", version.ref = "tuprologCore" }
+solve = { group = "it.unibo.tuprolog", name = "solve", version.ref = "solve" }
+core = { group = "it.unibo.tuprolog", name = "core", version.ref = "core" }
+parser-theory-jvm = { group = "it.unibo.tuprolog", name = "parser-theory-jvm", version.ref = "parserTheoryJvm" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
