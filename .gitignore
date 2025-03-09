@@ -1,0 +1,7 @@
+# NodeJS
+server/node_modules
+server/.env
+
+# LaTeX
+rapport/rapport.aux
+rapport/rapport.log
