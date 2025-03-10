@@ -20,6 +20,9 @@ class PrologConsole {
     // Parseur pour transformer les chaînes de caractères en termes Prolog
     private val parser = TermParser.withDefaultOperators()
 
+    // Ensemble pour enregistrer les prédicats déclarés en dynamic (nom, arité)
+    private val declaredDynamics = mutableSetOf<Pair<String, Int>>()
+
     /**
      * Exécute une requête ou assertion Prolog selon le type de la commande.
      *
@@ -30,12 +33,31 @@ class PrologConsole {
         return try {
             // On normalise l'entrée pour s'assurer qu'elle se termine par un point
             val normalizedInput = normalizeInput(input)
+            val trimmedInput = normalizedInput.trim()
 
-            // On détermine si la commande est une assertion ou une requête
-            if (isAssertion(normalizedInput)) {
-                handleAssertion(normalizedInput)
+            // Si la commande commence par "?-", on la considère comme une requête
+            if (trimmedInput.startsWith("?-")) {
+                // On retire le préfixe "?-"
+                val command = trimmedInput.removePrefix("?-").trim()
+                // Si la commande commence par "dynamic" ou "assert", on la traite comme une assertion
+                if (command.startsWith("dynamic") || command.startsWith("assert")) {
+                    handleAssertion(command)
+                } else {
+                    executeQuery(command)
+                }
+            } else if (trimmedInput.startsWith("dynamic") || trimmedInput.startsWith("assert")) {
+                // Pour les commandes directes de type "dynamic" ou "assert", on les traite comme des assertions
+                handleAssertion(trimmedInput)
             } else {
-                executeQuery(normalizedInput)
+                // Pour les assertions directes (sans ?-), on vérifie d'abord si le prédicat est déclaré dynamic
+                val term = parser.parseTerm(trimmedInput.dropLast(1))
+                if (term is Struct) {
+                    val key = Pair(term.functor.toString(), term.args.size)
+                    if (!declaredDynamics.contains(key)) {
+                        return "ERROR: Unknown procedure: ${term.functor}/${term.args.size}"
+                    }
+                }
+                handleAssertion(normalizedInput)
             }
         } catch (e: Exception) {
             "Erreur : ${e.message ?: "Erreur inconnue"}"
@@ -60,20 +82,38 @@ class PrologConsole {
      * @return "true." si l'assertion a été ajoutée avec succès, sinon un message d'erreur
      */
     private fun handleAssertion(input: String): String {
-        val term = parser.parseTerm(input.dropLast(1)) // On retire le point final pour le parsing
-        return when {
-            term is Struct -> {
-                if (input.contains(":-")) {
-                    // Règle
-                    solver.assertZ(term)
-                    "true."
-                } else {
-                    // Fait
+        val trimmedInput = input.trim()
+        if (trimmedInput.startsWith("dynamic")) {
+            val commandWithoutDot = if (trimmedInput.endsWith(".")) {
+                trimmedInput.dropLast(1)
+            } else trimmedInput
+
+            // On extrait le nom et l'arité du prédicat déclaré en dynamic
+            val dynamicRegex = """dynamic\s+([a-zA-Z_]\w*)/(\d+)""".toRegex()
+            val match = dynamicRegex.find(commandWithoutDot)
+            if (match != null) {
+                val (functor, arity) = match.destructured
+                declaredDynamics.add(Pair(functor, arity.toInt()))
+                return "true."
+            }
+            return "Erreur : Syntaxe dynamic invalide"
+        }
+        try {
+            val term = parser.parseTerm(input.dropLast(1)) // On retire le point final pour le parsing
+            return when {
+                term is Struct -> {
+                    // On vérifie si le prédicat est déjà déclaré en dynamic
+                    val key = Pair(term.functor.toString(), term.args.size)
+                    if (!declaredDynamics.contains(key)) {
+                        declaredDynamics.add(key)
+                    }
                     solver.assertZ(term)
                     "true."
                 }
+                else -> "Erreur : Assertion invalide"
             }
-            else -> "Erreur : Assertion invalide"
+        } catch (e: Exception) {
+            return "Erreur : Syntaxe invalide"
         }
     }
 
@@ -84,62 +124,33 @@ class PrologConsole {
      * @return Le résultat de la requête sous forme de chaîne de caractères incluant les substitutions, ou un message d'erreur
      */
     private fun executeQuery(input: String): String {
-        val queryTerm = parser.parseStruct(input.dropLast(1)) // On retire le point final pour le parsing
-        val solutions = solver.solve(queryTerm).toList() // On résout la requête et on récupère toutes les solutions
+        val queryTerm = parser.parseStruct(input.dropLast(1))
 
-        if (solutions.isEmpty()) { // Pas de solution
-            return "false."
-        }
-
-        // Sinon on construit le résultat en fonction des solutions trouvées
-        val resultBuilder = StringBuilder()
-        for (solution in solutions) {
-            when (solution) {
-                is Solution.Yes -> {
-                    if (solution.substitution.isEmpty()) { // Substitution vide = fait vrai
-                        resultBuilder.append("true.")
-                    } else {
-                        // On affiche les substitutions (liaisons variable = valeur pour chaque substitution)
-                        for ((variable, value) in solution.substitution) {
-                            resultBuilder.append("${variable.name} = $value\n")
-                        }
-                        resultBuilder.append("true.")
-                    }
+        if (queryTerm is Struct) {
+            val key = Pair(queryTerm.functor, queryTerm.args.size)
+            if (declaredDynamics.contains(key)) {
+                // On utilise le solveur pour résoudre la requête
+                val solution: Solution = solver.solveOnce(queryTerm)
+                return when {
+                    solution.isYes -> "true."
+                    solution.isNo -> "false."
+                    else -> "error."
                 }
-                is Solution.No -> resultBuilder.append("false.")
-                is Solution.Halt -> resultBuilder.append("Erreur : ${solution.exception.message}")
+            } else {
+                // Si le prédicat existe dans la base dynamique mais n'est pas déclaré
+                val existsInDynamic = solver.dynamicKb.clauses.any { clause ->
+                    val head = clause.head
+                    head?.let {
+                        it.functor == queryTerm.functor &&
+                                it.args.size == queryTerm.args.size
+                    } ?: false
+                }
+                if (existsInDynamic) {
+                    return "ERROR: Unknown procedure: ${queryTerm.functor}/${queryTerm.args.size}"
+                }
             }
         }
-        return resultBuilder.toString()
-    }
 
-    /**
-     * Détermine si une commande est une assertion Prolog (règle ou fait) ou une requête.
-     *
-     * @param input La commande à analyser
-     * @return true si la commande est une assertion, false si c'est une requête
-     */
-    private fun isAssertion(input: String): Boolean {
-        val cleanInput = input.trim()
-
-        // Une règle contenant :- est forcément une assertion
-        if (cleanInput.contains(":-")) {
-            return true
-        }
-
-        // Si ça commence par "assert" (exemple : "assert", "assertz", "asserta", ...), c'est une assertion aussi
-        if (cleanInput.startsWith("assert")) {
-            return true
-        }
-
-        // On vérifie s'il y a des variables (majuscules) ou s'il y a des opérateurs de comparaison typiques des requêtes
-        val hasVariables = "[A-Z_]".toRegex().containsMatchIn(cleanInput)
-        val looksLikeQuery = cleanInput.contains("=") ||
-                cleanInput.contains("is") ||
-                cleanInput.contains(">") ||
-                cleanInput.contains("<")
-
-        // Si la commande ne contient pas de variables et ne ressemble pas à une requête on considère que c'est une assertion
-        return !hasVariables && !looksLikeQuery && !cleanInput.startsWith("?-")
+        return "ERROR: Unknown procedure: ${queryTerm.functor}/${queryTerm.args.size}"
     }
 }
