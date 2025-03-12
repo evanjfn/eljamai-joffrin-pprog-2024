@@ -71,3 +71,19 @@ Il existe tuprolog, mais pas facile à utiliser. Au pire, ils peuvent faire des 
 [ ] essayer de faire marcher la CI sur un autre gitlab, si ça marche alors que ça ne marche pas avec Moule, contacter Laurent Pietroni
 [ ] essayer de faire marcher tuprolog (au pire faire des requêtes serveur)
 [ ] configurer et interroger un BDD postgreSQL
+
+# 12/02/2025 Degorre
+
+Fait
+
+[ ] la CI fonctionne (build et test)
+[ ] prise en main de tuprolog (appli android avec console prolog)
+[ ] début backend avec API (REST JSON) d'interrogation de BDD postgre
+
+À faire
+
+[ ] "finir" API (mais co-développement avec le client)
+[ ] amélioration de la console (notamment intégration de fichiers)
+[ ] IG
+
+Objectif : revenir la prochaine fois avec le MWE
