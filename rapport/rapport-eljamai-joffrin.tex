@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{pgfgantt}
+\usepackage{graphicx}
+\usepackage{calc}
+
+\title{Rapport intermédiaire de projet\\ActivIdeas}
+\author{Ali EL JAMAI \and Evan JOFFRIN}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+\subsection{But du projet}
+ActivIdeas est une application Android de gestion de contraintes d'activités de groupe. L'objectif principal est de permettre à l'utilisateur lambda, via une interface graphique, de saisir l'ensemble de ses contraintes (budget, disponibilités, préférences, distance, temps libre, etc.) et de recevoir en retour une liste d'activités recommandées. Ces recommandations sont calculées en prenant en compte divers critères définis par l'utilisateur ainsi que par le système, qui attribue à chaque activité un score de recommandation.
+Notre application est collaborative, où chacun peut partager ses contraintes avec d'autres utilisateurs pour trouver des activités communes. Les contraintes partagées sont synchronisées via un serveur que nous louons, \texttt{dev.intra.team92.fr}, permettant ainsi de résoudre les conflits et de proposer des activités communes à plusieurs participants.
+Celle-ci dispose également d'une console Prolog indépendante, pour les utilisateurs plus avancés, permettant d'envoyer des requêtes ou d'importer un fichier Prolog pour expérimenter le langage et effectuer tout type de calcul (même sans rapport avec les activités). Celle-ci fonctionne en local.
+
+\subsection{Métriques de réussite}
+Pour que le projet soit considéré comme réussi, nous avons plusieurs critères :
+\begin{itemize}[noitemsep]
+  \item La réussite des tests unitaires et d'intégration (pour valider la cohérence entre l'interface Android et le moteur de contraintes Prolog).
+  \item Une console Prolog fonctionnelle et intégrée à l'application.
+  \item Une interface graphique opérationnelle permettant la saisie et la gestion des contraintes (ici, nous mettons l'accent sur le fonctionnel, i.e. les résultats sont renvoyés et sont corrects).
+  \item Une synchronisation des données entre l'application et le serveur via l'API NodeJS.
+\end{itemize}
+
+\section{Implémentation}
+
+Le projet est réalisé selon une architecture client-serveur; nous avons donc plusieurs composantes à développer :
+
+\subsection*{Moteur de contraintes en Prolog}
+\begin{itemize}[noitemsep]
+  \item Le fichier \texttt{activideas.pl} contient la modélisation des contraintes des participants et des activités, ainsi que le système de calcul des recommandations.
+  \item Les contraintes sont définies en termes de budget, disponibilités, préférences, distance, temps libre, etc. Tout est documenté dans le fichier.
+\end{itemize}
+
+\subsection*{Application Android en Kotlin}
+\begin{itemize}[noitemsep]
+  \item L'interface graphique permet à l'utilisateur de saisir ses contraintes.
+  \item Une console Prolog intégrée offre la possibilité d'envoyer des requêtes directement au moteur de contraintes.
+\end{itemize}
+
+\subsection*{Serveur et API NodeJS}
+\begin{itemize}[noitemsep]
+  \item Le serveur (hébergé sur \texttt{dev.intra.team92.fr}) intègre une base de données PostgreSQL pour la gestion et la synchronisation des données.
+  \item L'API NodeJS permettra à l'application Android d'effectuer des requêtes spécifiques, assurant ainsi la communication entre le client et le serveur.
+\end{itemize}
+
+\subsection*{Technologies utilisées}
+\begin{itemize}[noitemsep]
+  \item \textbf{Kotlin} pour le développement de l'application Android.
+  \item \textbf{tuProlog} pour l'intégration du moteur Prolog dans l'application.
+  \item \textbf{PostgreSQL} pour la base de données côté serveur.
+  \item \textbf{NodeJS} pour la création de l'API de synchronisation (pas d'accès direct à la base de données pour des questions de sécurité, et également afin de faire de ce projet long l'occasion d'apprendre d'autres langages et d'être polyvalents).
+\end{itemize}
+
+\end{document}
