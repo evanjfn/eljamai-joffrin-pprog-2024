@@ -62,4 +62,80 @@ Le projet est réalisé selon une architecture client-serveur; nous avons donc p
   \item \textbf{NodeJS} pour la création de l'API de synchronisation (pas d'accès direct à la base de données pour des questions de sécurité, et également afin de faire de ce projet long l'occasion d'apprendre d'autres langages et d'être polyvalents).
 \end{itemize}
 
+\section{Jalons et perspectives}
+
+\subsection{Tâches réalisées}
+\begin{itemize}[noitemsep]
+  \item Apprentissage de Prolog et définition des contraintes à gérer.
+  \item Mise en place du serveur, création de la base de données et définition du schéma.
+  \item Développement initial du modèle Prolog et implémentation du système de calcul des recommandations.
+  \item Mise en place de la CI/CD via GitLab (configuration du GitLab Runner et utilisation de Docker sur notre serveur \texttt{dev.intra.team92.fr}).
+  \item Développement de l'interface graphique en Kotlin (bien que cette dernière ne soit pas encore entièrement fonctionnelle).
+  \item Intégration d'une console Prolog fonctionnelle dans l'application Android.
+\end{itemize}
+
+\subsection{Prochaines étapes}
+\begin{itemize}[noitemsep]
+  \item Mise en place des tests unitaires pour valider l'intégration entre Kotlin et Prolog.
+  \item Développement des appels réseau via l'API NodeJS pour synchroniser les contraintes entre utilisateurs.
+  \item Affichage et calcul des résultats optimaux issus du système de recommandation dans l'interface graphique.
+  \item Réalisation de tests fonctionnels couvrant les scénarios d'utilisation courants (résolution de conflits, synchronisation des données, etc.).
+  \item Intégration des notifications en temps réel pour informer les participants des propositions d'activités et des mises à jour.
+  \item Correction des bugs et optimisation de l'application, tant au niveau de l'interface graphique que de la performance technique.
+  \item Préparation de la soutenance finale.
+\end{itemize}
+
+\newlength{\ganttunit}
+\setlength{\ganttunit}{\dimexpr \textwidth*12/730 \relax}
+
+\subsection{Schéma d'organisation temporelle}
+\begin{center}
+\makebox[\textwidth][c]{
+\begin{ganttchart}[
+    vgrid,
+    hgrid,
+    time slot format=isodate,
+    x unit=\ganttunit,
+    y unit chart=0.7cm,
+    title height=1.2,
+    title label font=\normalsize\bfseries,
+    bar label font=\normalsize
+]{2025-03-16}{2025-05-15}
+  % Ligne des mois
+  \gantttitle{Mars 2025}{16} 
+  \gantttitle{Avril 2025}{30} 
+  \gantttitle{Mai 2025}{15} \\
+  % Ligne des semaines
+  \gantttitle{S. 1}{7} 
+  \gantttitle{S. 2}{7} 
+  \gantttitle{S. 3}{7} 
+  \gantttitle{S. 4}{7} 
+  \gantttitle{S. 5}{7} 
+  \gantttitle{S. 6}{7} 
+  \gantttitle{S. 7}{7} 
+  \gantttitle{S. 8}{7} 
+  \gantttitle{S. 9}{5} \\
+  % Barres des tâches
+  \ganttbar{Tests unitaires}{2025-03-16}{2025-04-16} \\
+  \ganttbar{API NodeJS}{2025-03-16}{2025-03-26} \\
+  \ganttbar{Affichage \& calcul résultats}{2025-03-16}{2025-04-05} \\
+  \ganttbar{Tests fonctionnels}{2025-04-01}{2025-04-11} \\
+  \ganttbar{Notifications}{2025-04-12}{2025-04-19} \\
+  \ganttbar{Correction et optimisation}{2025-04-20}{2025-04-30} \\
+  \ganttbar{Préparation soutenance}{2025-05-01}{2025-05-15}
+\end{ganttchart}
+}
+\end{center}
+
+\subsection{Difficultés rencontrées}
+\begin{itemize}[noitemsep]
+  \item \textbf{Élaboration du sujet :} Trouver un sujet équilibré qui soit à la fois suffisamment complexe et réalisable a demandé plusieurs ajustements, surtout au vu de la liberté permise; il a donc fallu être inventifs. Cependant nous avons réussi à valider le sujet avec l'équipe enseignante au bout du deuxième rendez-vous sans dénaturer notre idée de base.
+  \item \textbf{Apprentissage de Prolog :} L'apprentissage et la prise en main de Prolog, sachant que nous n'avons pas suivi cette option lors du S7. Après des recherches sur internet, la lecture de quelques cours et exemples de nos amis ayant suivi la programmation logique et par contraintes, nous avons trouvé nos aises avec ce langage.
+  \item \textbf{Configuration CI/CD :} La mise en place de la CI/CD via GitLab a posé des problèmes liés à l'accès internet via Moule et à la configuration du runner. Nous n'avions jamais rédigé de script CI/CD. Nous avons donc d'une part dû apprendre comment cela marchait à l'aide d'exemples existants sur Gitlab, en adaptant à plusieurs reprises notre script, mais également apprendre à configurer Docker sur notre serveur \texttt{dev.intra.team92.fr} (qui par ailleurs au début plantait suite manque de puissance... nous avons dû l'upgrader et passer à une offre supérieure).
+  \item \textbf{Intégration de Prolog à Android :} Les tentatives initiales de compiler swipl pour Android se sont révélées impossibles en raison d'incompatibilités (bibliothèques C non existantes dans le SDK d'Android), nous orientant vers l'utilisation de la bibliothèque tuProlog, malgré des difficultés liées aux dépendances et à la documentation limitée. Nous avions également une troisième solution : installer swipl sur notre serveur et effectuer des requêtes HTTP : cependant, pour la performance, la sécurité et la qualité du code, nous avons préféré tuProlog, bibliothèque Java / Kotlin développée par des enseignants de l'Université de Bologne en Italie.
+\end{itemize}
+
+\section{Conclusion}
+Ce rapport mi-parcours présente l'avancement de notre projet ActivIdeas, en détaillant les objectifs, l'architecture et les jalons réalisés à ce jour ainsi que les perspectives pour les deux mois restants jusqu'à mai. Malgré quelques difficultés techniques, les choix que nous avons adopté nous permettent de rester confiants quant à la réussite du projet, notamment grâce à la validation par des tests unitaires et fonctionnels ainsi qu'une intégration progressive des différentes composantes énoncées supra.
+
 \end{document}
