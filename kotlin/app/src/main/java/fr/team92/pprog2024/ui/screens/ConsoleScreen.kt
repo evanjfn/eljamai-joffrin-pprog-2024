@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -27,9 +26,8 @@ import androidx.compose.ui.unit.dp
 import fr.team92.pprog2024.prolog.PrologConsole
 
 @Composable
-fun ConsoleScreen() {
+fun ConsoleScreen(messages: MutableList<String>) {
     var inputText by remember { mutableStateOf("") }
-    val messages = remember { mutableStateListOf<String>() }
     val prologConsole = remember { PrologConsole() }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {

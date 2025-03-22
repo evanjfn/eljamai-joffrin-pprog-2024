@@ -15,7 +15,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 
 @Composable
-fun MainScreen() {
+fun MainScreen(messages: MutableList<String>) {
     val navController = rememberNavController()
     val screens = listOf(Screen.Console, Screen.Persons, Screen.Activities)
     Scaffold(
@@ -44,7 +44,7 @@ fun MainScreen() {
             startDestination = Screen.Console.route,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(Screen.Console.route) { ConsoleScreen() }
+            composable(Screen.Console.route) { ConsoleScreen(messages) }
             composable(Screen.Persons.route) { PersonsScreen() }
             composable(Screen.Activities.route) { ActivitiesScreen() }
         }
