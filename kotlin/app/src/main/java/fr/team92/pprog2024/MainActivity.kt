@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
+import android.content.Context
 import fr.team92.pprog2024.prolog.PrologConsole
 import fr.team92.pprog2024.ui.components.ActivityForm
 import fr.team92.pprog2024.ui.components.PersonForm
@@ -29,18 +30,42 @@ sealed class Screen(val route: String, val label: String, val icon: @Composable 
 }
 
 class MainActivity : ComponentActivity() {
+
+    private val messages = mutableStateListOf<String>()
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        restoreMessages()
         setContent {
             MaterialTheme {
-                MainScreen()
+                MainScreen(messages)
             }
         }
     }
+
+    override fun onPause() {
+        super.onPause()
+        saveMessages()
+    }
+
+    private fun saveMessages() {
+        val sharedPreferences = getSharedPreferences("console_prefs", Context.MODE_PRIVATE)
+        sharedPreferences.edit().putStringSet("consoleMessages", messages.toSet()).apply()
+    }
+
+
+    private fun restoreMessages() {
+        val sharedPreferences = getSharedPreferences("console_prefs", Context.MODE_PRIVATE)
+        val savedMessages = sharedPreferences.getStringSet("consoleMessages", emptySet())?.toList() ?: emptyList()
+        messages.clear()
+        messages.addAll(savedMessages)
+    }
+
 }
 
 @Composable
-fun MainScreen() {
+fun MainScreen(messages: MutableList<String>) {
     val navController = rememberNavController()
     val screens = listOf(Screen.Console, Screen.Persons, Screen.Activities)
     Scaffold(
@@ -69,7 +94,7 @@ fun MainScreen() {
             startDestination = Screen.Console.route,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(Screen.Console.route) { ConsoleScreen() }
+            composable(Screen.Console.route) { ConsoleScreen(messages) }
             composable(Screen.Persons.route) { PersonsScreen() }
             composable(Screen.Activities.route) { ActivitiesScreen() }
         }
@@ -83,9 +108,8 @@ fun currentRoute(navController: NavHostController): String? {
 }
 
 @Composable
-fun ConsoleScreen() {
+fun ConsoleScreen(messages: MutableList<String>) {
     var inputText by remember { mutableStateOf("") }
-    val messages = remember { mutableStateListOf<String>() }
     val prologConsole = remember { PrologConsole() }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
