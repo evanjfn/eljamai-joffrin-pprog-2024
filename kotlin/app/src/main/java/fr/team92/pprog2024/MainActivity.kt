@@ -1,6 +1,9 @@
 package fr.team92.pprog2024
 
 import android.os.Bundle
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -19,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
 import android.content.Context
+import android.net.Uri
 import fr.team92.pprog2024.prolog.PrologConsole
 import fr.team92.pprog2024.ui.components.ActivityForm
 import fr.team92.pprog2024.ui.components.PersonForm
@@ -109,8 +113,30 @@ fun currentRoute(navController: NavHostController): String? {
 
 @Composable
 fun ConsoleScreen(messages: MutableList<String>) {
+    val context = LocalContext.current
     var inputText by remember { mutableStateOf("") }
     val prologConsole = remember { PrologConsole() }
+
+    // Launcher pour sélectionner un fichier texte
+    val filePickerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        uri?.let {
+            val fileName = uri.lastPathSegment
+            if (fileName?.endsWith(".pl") == true || fileName?.endsWith(".txt") == true) {
+                context.contentResolver.openInputStream(uri)?.bufferedReader()?.useLines { lines ->
+                    lines.forEach { line ->
+                        if (line.isNotBlank()) {
+                            messages.add("?- $line")
+                            val result = prologConsole.query(line)
+                            messages.add(result)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text("Console", style = MaterialTheme.typography.headlineMedium)
@@ -142,6 +168,15 @@ fun ConsoleScreen(messages: MutableList<String>) {
                     inputText = ""
                 }
             }) { Text("Envoyer") }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Bouton d'importation
+        Button(
+            onClick = { filePickerLauncher.launch(arrayOf("*/*")) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Importer fichier Prolog (.pl)")
         }
     }
 }
