@@ -23,6 +23,14 @@ class PrologConsole {
     private val declaredDynamics = mutableSetOf<Pair<String, Int>>()
 
     /**
+     * Réinitialise la base de connaissances
+     */
+    fun reset() {
+        solver.resetDynamicKb()
+        declaredDynamics.clear()
+    }
+
+    /**
      * Exécute une requête ou assertion Prolog selon le type de la commande.
      */
     fun query(input: String): String {

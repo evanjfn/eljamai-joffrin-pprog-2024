@@ -171,12 +171,29 @@ fun ConsoleScreen(messages: MutableList<String>) {
         }
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Bouton d'importation
-        Button(
-            onClick = { filePickerLauncher.launch(arrayOf("*/*")) },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Importer fichier Prolog (.pl)")
+        Row(modifier = Modifier.fillMaxWidth()) {
+            // Bouton d'importation
+            Button(
+                onClick = { filePickerLauncher.launch(arrayOf("*/*")) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Importer fichier (.pl)")
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Button(
+                onClick = {
+                    prologConsole.reset()
+                    messages.clear()
+
+                    val sharedPreferences = context.getSharedPreferences("console_prefs", Context.MODE_PRIVATE)
+                    sharedPreferences.edit().clear().apply()
+                },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+            ) {
+                Text("Réinitialiser Console")
+            }
         }
     }
 }
