@@ -23,6 +23,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.*
 import android.content.Context
 import android.net.Uri
+import android.util.Log
+import android.provider.OpenableColumns
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import fr.team92.pprog2024.prolog.PrologConsole
 import fr.team92.pprog2024.ui.components.ActivityForm
 import fr.team92.pprog2024.ui.components.PersonForm
@@ -117,23 +122,37 @@ fun ConsoleScreen(messages: MutableList<String>) {
     var inputText by remember { mutableStateOf("") }
     val prologConsole = remember { PrologConsole() }
 
+    // Uri du fichier sélectionné
+    var selectedUri by remember { mutableStateOf<Uri?>(null) }
+
     // Launcher pour sélectionner un fichier texte
     val filePickerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
-        uri?.let {
-            val fileName = uri.lastPathSegment
+        selectedUri = uri
+    }
+
+    // Lorsque le fichier esr selectionné, on charge son contenu
+    LaunchedEffect(selectedUri) {
+        selectedUri?.let { uri ->
+            val fileName = context.getFileName(uri)
             if (fileName?.endsWith(".pl") == true || fileName?.endsWith(".txt") == true) {
-                context.contentResolver.openInputStream(uri)?.bufferedReader()?.useLines { lines ->
-                    lines.forEach { line ->
-                        if (line.isNotBlank()) {
-                            messages.add("?- $line")
-                            val result = prologConsole.query(line)
-                            messages.add(result)
-                        }
-                    }
+                val content = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.readText()
                 }
+
+                if (!content.isNullOrBlank()) {
+                    val result = prologConsole.loadFileContent(content)
+                    messages.add("?- ['$fileName'].")
+                    messages.add(result)
+                } else {
+                    messages.add("Le fichier est vide ou illisible.")
+                }
+            } else {
+                messages.add("Le fichier sélectionné n'est pas valide (.pl).")
             }
+            // réinitialise selectedUri après traitement
+            selectedUri = null
         }
     }
 
@@ -352,4 +371,15 @@ fun ActivityRow(activity: MutableMap<String, String>, onDelete: () -> Unit) {
             }
         }
     }
+}
+
+fun Context.getFileName(uri: Uri): String? {
+    var name: String? = null
+    contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+        if (cursor.moveToFirst() && nameIndex != -1) {
+            name = cursor.getString(nameIndex)
+        }
+    }
+    return name
 }

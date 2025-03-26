@@ -1,11 +1,16 @@
 package fr.team92.pprog2024.prolog
 
+import it.unibo.tuprolog.core.Clause
 import it.unibo.tuprolog.core.Struct
 import it.unibo.tuprolog.core.parsing.TermParser
+import it.unibo.tuprolog.core.parsing.parse
 import it.unibo.tuprolog.solve.MutableSolver
 import it.unibo.tuprolog.solve.Solution
 import it.unibo.tuprolog.solve.classic.ClassicSolverFactory
 import it.unibo.tuprolog.theory.Theory
+import it.unibo.tuprolog.theory.parsing.parse
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class PrologConsole {
 
@@ -130,4 +135,41 @@ class PrologConsole {
             return "ERROR: Unknown procedure: ${queryTerm.functor}/${queryTerm.args.size}"
         }
     }
+
+    /**
+     * Charge le contenu d'un fichier Prolog dans la console.
+     */
+    suspend fun loadFileContent(content: String): String = withContext(Dispatchers.Default) {
+        try {
+            // Filtre ligne par ligne pour ignorer commentaires et lignes vides
+            val lines = content.lines()
+
+            lines.forEachIndexed { index, line ->
+                val trimmedLine = line.trim()
+
+                // Ignore les commentaires (%) et lignes vides
+                if (trimmedLine.isEmpty() || trimmedLine.startsWith("%")) {
+                    return@forEachIndexed
+                }
+
+                try {
+                    // On ajoute un "." final si oublié
+                    val clauseToParse = if (!trimmedLine.endsWith(".")) "$trimmedLine." else trimmedLine
+
+                    // Parsing du terme individuel
+                    val clause = Clause.parse(clauseToParse)
+
+                    // On insère clause par clause
+                    solver.assertZ(clause)
+                } catch (_: Exception) {
+                }
+            }
+            "true."
+        } catch (e: Exception) {
+            "Erreur lors du chargement global : ${e.message}"
+        }
+    }
+
+
+
 }
