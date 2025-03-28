@@ -17,6 +17,8 @@ tuprologCore = "3.4.0"
 solve = "1.0.4"
 core = "1.0.4"
 parserTheoryJvm = "1.0.4"
+roomCommon = "2.6.1"
+roomKtx = "2.6.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -42,6 +44,8 @@ tuprolog-core = { group = "it.unibo.tuprolog", name = "tuprolog-core", version.r
 solve = { group = "it.unibo.tuprolog", name = "solve", version.ref = "solve" }
 core = { group = "it.unibo.tuprolog", name = "core", version.ref = "core" }
 parser-theory-jvm = { group = "it.unibo.tuprolog", name = "parser-theory-jvm", version.ref = "parserTheoryJvm" }
+androidx-room-common = { group = "androidx.room", name = "room-common", version.ref = "roomCommon" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "roomKtx" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
