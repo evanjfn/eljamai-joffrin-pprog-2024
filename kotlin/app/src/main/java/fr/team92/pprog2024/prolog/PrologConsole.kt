@@ -31,6 +31,7 @@ class PrologConsole {
      * Réinitialise la base de connaissances
      */
     fun reset() {
+        solver.resetStaticKb()
         solver.resetDynamicKb()
         declaredDynamics.clear()
     }
@@ -48,15 +49,6 @@ class PrologConsole {
             if (trimmedInput.startsWith("dynamic") || trimmedInput.startsWith("assert")) {
                 handleAssertion(trimmedInput)
             } else {
-                // Sinon c'est une requête
-                // On vérifie que le prédicat est bien déclaré dans declaredDynamics
-                val term = parser.parseTerm(trimmedInput.dropLast(1))
-                if (term is Struct) {
-                    val key = Pair(term.functor, term.args.size)
-                    if (!declaredDynamics.contains(key)) {
-                        return "ERROR: Unknown procedure: ${term.functor}/${term.args.size}"
-                    }
-                }
                 executeQuery(trimmedInput)
             }
         } catch (e: Exception) {
@@ -90,7 +82,7 @@ class PrologConsole {
             }
             return "Erreur : Syntaxe dynamic invalide"
         }
-        try {
+        return try {
             // On parse le terme sans le point final
             val term = parser.parseTerm(input.dropLast(1))
             // Si le terme est une assertion avec le functor "assertz", on extrait le terme intérieur
@@ -99,17 +91,15 @@ class PrologConsole {
             } else {
                 term
             }
-            return when (actualTerm) {
-                is Struct -> {
-                    // On vérifie que le prédicat est déclaré en dynamic (ou on le déclare)
-                    val key = Pair(actualTerm.functor, actualTerm.args.size)
-                    if (!declaredDynamics.contains(key)) {
-                        declaredDynamics.add(key)
-                    }
-                    solver.assertZ(actualTerm)
-                    "true."
+            if (actualTerm is Struct) {
+                val key = Pair(actualTerm.functor, actualTerm.args.size)
+                if (!declaredDynamics.contains(key)) {
+                    declaredDynamics.add(key)
                 }
-                else -> "Erreur : Assertion invalide"
+                solver.assertZ(actualTerm)
+                "true."
+            } else {
+                "Erreur : Assertion invalide"
             }
         } catch (e: Exception) {
             return "Erreur : Syntaxe invalide"
@@ -121,18 +111,24 @@ class PrologConsole {
      */
     private fun executeQuery(input: String): String {
         val queryTerm = parser.parseStruct(input.dropLast(1))
-
         val key = Pair(queryTerm.functor, queryTerm.args.size)
-        if (declaredDynamics.contains(key)) {
-            // On utilise le solveur pour résoudre la requête
-            val solution: Solution = solver.solveOnce(queryTerm)
-            return when {
-                solution.isYes -> "true."
-                solution.isNo -> "false."
-                else -> "error."
-            }
-        } else {
-            return "ERROR: Unknown procedure: ${queryTerm.functor}/${queryTerm.args.size}"
+
+        val predicatExiste = solver.staticKb.clauses.any {
+            it.head?.functor == queryTerm.functor && it.head?.arity == queryTerm.arity
+        } || solver.dynamicKb.clauses.any {
+            it.head?.functor == queryTerm.functor && it.head?.arity == queryTerm.arity
+        } || declaredDynamics.contains(key)
+
+        if (!predicatExiste) {
+            return "ERROR: Unknown procedure: ${queryTerm.functor}/${queryTerm.arity}"
+        }
+
+        val solution: Solution = solver.solveOnce(queryTerm)
+
+        return when {
+            solution.isYes -> "true."
+            solution.isNo -> "false."
+            else -> "error."
         }
     }
 
@@ -141,29 +137,28 @@ class PrologConsole {
      */
     suspend fun loadFileContent(content: String): String = withContext(Dispatchers.Default) {
         try {
-            // Filtre ligne par ligne pour ignorer commentaires et lignes vides
-            val lines = content.lines()
-
-            lines.forEachIndexed { index, line ->
-                val trimmedLine = line.trim()
-
-                // Ignore les commentaires (%) et lignes vides
-                if (trimmedLine.isEmpty() || trimmedLine.startsWith("%")) {
-                    return@forEachIndexed
+            val clauses = content.lines()
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && !it.startsWith("%") }
+                .mapNotNull { line ->
+                    try {
+                        val clauseToParse = if (!line.endsWith(".")) "$line." else line
+                        Clause.parse(clauseToParse)
+                    } catch (e: Exception) {
+                        null
+                    }
                 }
 
-                try {
-                    // On ajoute un "." final si oublié
-                    val clauseToParse = if (!trimmedLine.endsWith(".")) "$trimmedLine." else trimmedLine
-
-                    // Parsing du terme individuel
-                    val clause = Clause.parse(clauseToParse)
-
-                    // On insère clause par clause
-                    solver.assertZ(clause)
-                } catch (_: Exception) {
+            clauses.forEach { clause ->
+                clause.head?.let { head ->
+                    if (head is Struct) {
+                        declaredDynamics.add(head.functor to head.arity)
+                    }
                 }
             }
+
+            solver.loadStaticKb(Theory.of(clauses))
+
             "true."
         } catch (e: Exception) {
             "Erreur lors du chargement global : ${e.message}"

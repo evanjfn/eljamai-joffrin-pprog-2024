@@ -124,6 +124,7 @@ fun ConsoleScreen(messages: MutableList<String>) {
 
     // Uri du fichier sélectionné
     var selectedUri by remember { mutableStateOf<Uri?>(null) }
+    var isLoading by remember { mutableStateOf(false) }
 
     // Launcher pour sélectionner un fichier texte
     val filePickerLauncher = rememberLauncherForActivityResult(
@@ -137,15 +138,20 @@ fun ConsoleScreen(messages: MutableList<String>) {
         selectedUri?.let { uri ->
             val fileName = context.getFileName(uri)
             if (fileName?.endsWith(".pl") == true || fileName?.endsWith(".txt") == true) {
+                messages.add("?- ['$fileName'].")
+                messages.add("Chargement du fichier en cours...")
+                isLoading = true
+
                 val content = withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.bufferedReader()?.readText()
                 }
 
                 if (!content.isNullOrBlank()) {
                     val result = prologConsole.loadFileContent(content)
-                    messages.add("?- ['$fileName'].")
+                    messages.removeAt(messages.size - 1)
                     messages.add(result)
                 } else {
+                    messages.removeAt(messages.size - 1)
                     messages.add("Le fichier est vide ou illisible.")
                 }
             } else {
@@ -153,6 +159,7 @@ fun ConsoleScreen(messages: MutableList<String>) {
             }
             // réinitialise selectedUri après traitement
             selectedUri = null
+            isLoading = false
         }
     }
 
