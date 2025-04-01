@@ -1,5 +1,6 @@
 package fr.team92.pprog2024.prolog
 
+import android.util.Log
 import it.unibo.tuprolog.core.Clause
 import it.unibo.tuprolog.core.Struct
 import it.unibo.tuprolog.core.parsing.TermParser
@@ -126,9 +127,20 @@ class PrologConsole {
         val solution: Solution = solver.solveOnce(queryTerm)
 
         return when {
-            solution.isYes -> "true."
+            solution.isYes -> {
+                val substitution = solution.substitution
+                if (substitution.isEmpty()) {
+                    "true."
+                } else {
+                    substitution.toString() + "."
+                }
+            }
             solution.isNo -> "false."
-            else -> "error."
+            solution.isHalt -> {
+                val exception = solution.exception
+                "Erreur: ${exception?.javaClass?.simpleName ?: "Inconnue"} - ${exception?.message ?: "Pas de détails"}"
+            }
+            else -> "error: État de solution non défini."
         }
     }
 
@@ -137,34 +149,14 @@ class PrologConsole {
      */
     suspend fun loadFileContent(content: String): String = withContext(Dispatchers.Default) {
         try {
-            val clauses = content.lines()
-                .map { it.trim() }
-                .filter { it.isNotEmpty() && !it.startsWith("%") }
-                .mapNotNull { line ->
-                    try {
-                        val clauseToParse = if (!line.endsWith(".")) "$line." else line
-                        Clause.parse(clauseToParse)
-                    } catch (e: Exception) {
-                        null
-                    }
-                }
-
-            clauses.forEach { clause ->
-                clause.head?.let { head ->
-                    if (head is Struct) {
-                        declaredDynamics.add(head.functor to head.arity)
-                    }
-                }
-            }
-
-            solver.loadStaticKb(Theory.of(clauses))
-
+            // Chargement de la théorie d'un coup
+            val theory = Theory.parse(content)
+            solver.loadStaticKb(theory)
             "true."
         } catch (e: Exception) {
-            "Erreur lors du chargement global : ${e.message}"
+            Log.e("PrologConsole", "Exception générale", e)
+            "Erreur: ${e.javaClass.simpleName}: ${e.message ?: "Erreur inconnue"}"
         }
     }
-
-
 
 }

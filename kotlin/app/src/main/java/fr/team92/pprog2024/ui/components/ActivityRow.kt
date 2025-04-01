@@ -16,9 +16,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import fr.team92.pprog2024.data.entities.Activity
 
+/**
+ * Affiche une ligne d'activité
+ * @param activity l'activité à afficher
+ * @param onDelete la fonction à appeler pour supprimer l'activité
+ */
 @Composable
-fun ActivityRow(activity: MutableMap<String, String>, onDelete: () -> Unit) {
+fun ActivityRow(activity: Activity, onDelete: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -27,35 +33,15 @@ fun ActivityRow(activity: MutableMap<String, String>, onDelete: () -> Unit) {
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = activity["name"] ?: "Inconnue",
-                style = MaterialTheme.typography.titleMedium
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "Prix : ${activity["price"] ?: "-"}",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    text = "Durée : ${activity["duree"] ?: "-"}h",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-            Text(
-                text = "Créneaux : ${activity["creneaux"] ?: "-"}",
-                style = MaterialTheme.typography.bodySmall
-            )
-            Text(
-                text = "Intensité : ${activity["intensite"] ?: "-"}",
-                style = MaterialTheme.typography.bodySmall
-            )
-            Text(
-                text = "Lieu : ${activity["lieu"] ?: "-"}",
-                style = MaterialTheme.typography.bodySmall
-            )
+            Text(text = "Nom : ${activity.name}", style = MaterialTheme.typography.titleMedium)
+            Text(text = "Prix : ${activity.prix}", style = MaterialTheme.typography.bodyMedium)
+            Text(text = "Priorité : ${activity.priorite}", style = MaterialTheme.typography.bodyMedium)
+            Text(text = "Durée : ${activity.duree}h", style = MaterialTheme.typography.bodyMedium)
+            Text(text = "Intensité : ${activity.intensite}", style = MaterialTheme.typography.bodyMedium)
+            Text(text = "Lieu : ${activity.lieu}", style = MaterialTheme.typography.bodyMedium)
+            Text(text = "Distance Moyenne : ${activity.distanceMoyenne}", style = MaterialTheme.typography.bodyMedium)
+            Text(text = "Participation Max : ${activity.participationMaxPers}", style = MaterialTheme.typography.bodyMedium)
+            Text(text = "Âge Min : ${activity.ageMin}", style = MaterialTheme.typography.bodyMedium)
         }
         Row(
             modifier = Modifier
@@ -64,10 +50,7 @@ fun ActivityRow(activity: MutableMap<String, String>, onDelete: () -> Unit) {
             horizontalArrangement = Arrangement.End
         ) {
             IconButton(onClick = onDelete) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = "Supprimer"
-                )
+                Icon(imageVector = Icons.Default.Delete, contentDescription = "Supprimer")
             }
         }
     }
