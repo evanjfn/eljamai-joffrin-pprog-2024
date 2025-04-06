@@ -282,35 +282,30 @@ score_langue(_, _, 0).
 % Renvoie une activité et son score, parmi celles qui ont le plus grand score
 meilleure_activite_personne(Personne, Activite, ScoreMax) :-
     % On récupère toutes les activités possibles avec leurs scores
-    findall(score(A, S), 
+    findall(A-S, 
             ( activite(A, _, _, _, _, _, _, _, _, _, _, _, _, _, _),
               score_activite(Personne, A, S)
             ),
             Liste),
     % On trie la liste par score décroissant
-    predsort(compare_scores, Liste, ListeTriee),
+    sort(2, @>=, Liste, ListeTriee),
     % On récupère la première activité de la liste triée
-    ListeTriee = [score(Activite, ScoreMax)|_].
+    ListeTriee = [Activite-ScoreMax|_].
 
 % meilleure_activite_groupe(+ListePersonnes, -Activite, -ScoreMax)
 % Renvoie l’activité et le score total maximum calculé pour ce groupe
 meilleure_activite_groupe(ListePersonnes, Activite, ScoreMax) :-
-    findall(score(A, S), 
+    findall(A-S, 
             ( activite(A, _, _, _, _, _, _, _, _, _, _, _, _, _, _),
               score_activite_groupe(ListePersonnes, A, S)
             ),
             Liste),
-    predsort(compare_scores, Liste, ListeTriee),
-    ListeTriee = [score(Activite, ScoreMax)|_].
+    % On trie la liste par score décroissant
+    sort(2, @>=, Liste, ListeTriee),
+    % On récupère la première activité de la liste triée
+    ListeTriee = [Activite-ScoreMax|_].
 
 % Fonctions utilitaires
-
-% Prédicat de comparaison pour trier en ordre décroissant selon le score
-compare_scores(Order, score(_, Score1), score(_, Score2)) :-
-    ( Score1 > Score2 -> Order = '<'    % Score1 avant Score2
-    ; Score1 < Score2 -> Order = '>'    % Score1 après Score2
-    ; Order = '='
-    ).
 
 % count_occurrences(+Elem, +Liste, -Nb)
 % Renvoie dans Nb le nombre d'occurrences de Elem dans Liste
