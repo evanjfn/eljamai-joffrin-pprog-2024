@@ -1,6 +1,14 @@
 # 📅 Projet long 2024-2025 - M1 Informatique
 ## ActivIdeas : Une application de gestion de contraintes d'activités de groupe
 
+### Lancement et exécution du projet
+
+- Importer le dossier "kotlin" dans Android Studio.
+- Lancer l'émulateur.
+
+Note : pour charger des fichiers dans la console, effectuer un glisser-déposer d'un fichier Prolog de son choix (comme *activideas.pl* à la racine de notre projet), dans l'émulateur, et cliquer sur "Importer un fichier".
+Ensuite, il est possible d'effectuer des requêtes dans la console.
+
 ### 🔍 Problématique
 
 Il nous est tous déjà arrivés de sortir à plusieurs, et de ne pas savoir où manger le soir... de longs débats à n'en plus finir, chacun mettant en valeur son point de vue (goûts, budget, distance...).

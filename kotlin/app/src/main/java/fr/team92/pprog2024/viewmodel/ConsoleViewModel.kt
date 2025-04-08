@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.AndroidViewModel
+import androidx.core.content.edit
 
 /**
  * ViewModel pour la console
@@ -33,7 +34,7 @@ class ConsoleViewModel(application: Application) : AndroidViewModel(application)
      */
     fun saveMessages() {
         val sharedPreferences = getApplication<Application>().getSharedPreferences("console_prefs", Context.MODE_PRIVATE)
-        sharedPreferences.edit().putStringSet("consoleMessages", _messages.toSet()).apply()
+        sharedPreferences.edit { putStringSet("consoleMessages", _messages.toSet()) }
     }
 
     /**

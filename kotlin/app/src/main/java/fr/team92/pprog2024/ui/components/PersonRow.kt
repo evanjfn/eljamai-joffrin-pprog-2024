@@ -14,12 +14,17 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import fr.team92.pprog2024.data.entities.Person
 
+/**
+ * Affiche une ligne de participant
+ * @param person le participant à afficher
+ * @param onDelete la fonction à appeler pour supprimer le participant
+ */
 @Composable
-fun PersonRow(person: MutableMap<String, String>, onDelete: () -> Unit) {
+fun PersonRow(person: Person, onDelete: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -31,34 +36,19 @@ fun PersonRow(person: MutableMap<String, String>, onDelete: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = person["name"] ?: "Inconnu",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Text(
-                    text = "Âge : ${person["age"] ?: "-"}",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    text = "Budget : ${person["budget"] ?: "-"}",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                person["disponibilites"]?.let {
-                    Text(
-                        text = "Disponibilités : $it",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
+                Text(text = "Nom : ${person.name}", style = MaterialTheme.typography.titleMedium)
+                Text(text = "Âge : ${person.age}", style = MaterialTheme.typography.bodyMedium)
+                Text(text = "Budget : ${person.budget}", style = MaterialTheme.typography.bodyMedium)
+                Text(text = "Distance : ${person.distance}", style = MaterialTheme.typography.bodyMedium)
+                Text(text = "Temps Libre : ${person.tempsLibre}", style = MaterialTheme.typography.bodyMedium)
+                Text(text = "Niveau d'énergie : ${person.niveauEnergie}", style = MaterialTheme.typography.bodyMedium)
+                Text(text = "Participation Max/Semaine : ${person.participationMaxSemaine}", style = MaterialTheme.typography.bodyMedium)
             }
             IconButton(onClick = onDelete) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = "Supprimer"
-                )
+                Icon(imageVector = Icons.Default.Delete, contentDescription = "Supprimer")
             }
         }
     }

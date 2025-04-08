@@ -87,3 +87,11 @@ Fait
 [ ] IG
 
 Objectif : revenir la prochaine fois avec le MWE
+
+# 02/04/2025 Aubian
+
+Il y a un gros bug qui bloque tout (tuprolog qui reconnait pas un pattern matching simple).
+
+[ ] Dans le README, rendre l'exécution du programme très claire
+[ ] Essayer de résoudre le bug (?)
+[ ] Trouver une autre solution (faire des appels sur un serveur qui fait tourner SWI-prolog)

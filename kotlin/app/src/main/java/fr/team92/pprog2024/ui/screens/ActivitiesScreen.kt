@@ -13,25 +13,28 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.team92.pprog2024.ui.components.ActivityForm
 import fr.team92.pprog2024.ui.components.ActivityRow
+import fr.team92.pprog2024.viewmodel.ActivityViewModel
 
 @Composable
 fun ActivitiesScreen() {
-    val activities = remember { mutableStateListOf<MutableMap<String, String>>() }
+    val activityViewModel: ActivityViewModel = viewModel()
+    val activities by activityViewModel.activities.observeAsState(initial = emptyList())
     var showDialog by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text("Activités", style = MaterialTheme.typography.headlineMedium)
         Spacer(modifier = Modifier.height(8.dp))
         LazyColumn(modifier = Modifier.weight(1f)) {
             items(activities) { activity ->
-                ActivityRow(activity) { activities.remove(activity) }
+                ActivityRow(activity) { activityViewModel.deleteActivity(activity) }
             }
         }
         Button(onClick = { showDialog = true }, modifier = Modifier.fillMaxWidth()) {
@@ -42,7 +45,7 @@ fun ActivitiesScreen() {
         ActivityForm(
             onDismiss = { showDialog = false },
             onSave = { newActivity ->
-                activities.add(newActivity)
+                activityViewModel.addActivity(newActivity)
                 showDialog = false
             }
         )
