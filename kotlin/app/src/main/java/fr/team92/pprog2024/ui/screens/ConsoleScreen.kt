@@ -26,20 +26,42 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import fr.team92.pprog2024.prolog.PrologConsole
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
 fun ConsoleScreen(messages: MutableList<String>) {
     val context = LocalContext.current
     var inputText by remember { mutableStateOf("") }
-    val prologConsole = remember { PrologConsole() }
+    val scope = rememberCoroutineScope()
+
+    // Création asynchrone de PrologConsole
+    val prologConsoleState = produceState<PrologConsole?>(initialValue = null) {
+        value = PrologConsole.create()
+    }
+    val prologConsole = prologConsoleState.value
+
+    // Si la connexion n'est pas encore établie, on affiche un message de chargement
+    if (prologConsole == null) {
+        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+            Text("Connexion au serveur en cours...")
+        }
+        return
+    }
+
+    LaunchedEffect(prologConsole) {
+        // On ajoute un message de bienvenue
+        messages.add(prologConsole.getWelcomeMessage())
+    }
 
     // Uri du fichier sélectionné
     var selectedUri by remember { mutableStateOf<Uri?>(null) }
@@ -52,7 +74,7 @@ fun ConsoleScreen(messages: MutableList<String>) {
         selectedUri = uri
     }
 
-    // Lorsque le fichier esr selectionné, on charge son contenu
+    // Lorsque le fichier est sélectionné, on charge son contenu
     LaunchedEffect(selectedUri) {
         selectedUri?.let { uri ->
             val fileName = context.getFileName(uri)
@@ -66,7 +88,9 @@ fun ConsoleScreen(messages: MutableList<String>) {
                 }
 
                 if (!content.isNullOrBlank()) {
-                    val result = prologConsole.loadFileContent(content)
+                    // On encapsule le contenu dans la commande load_file('...contenu...')
+                    val command = "load_file(${content.quoteForProlog()})."
+                    val result = prologConsole.loadFileContent(command)
                     messages.removeAt(messages.size - 1)
                     messages.add(result)
                 } else {
@@ -76,12 +100,11 @@ fun ConsoleScreen(messages: MutableList<String>) {
             } else {
                 messages.add("Le fichier sélectionné n'est pas valide (.pl).")
             }
-            // réinitialise selectedUri après traitement
+            // On réinitialise selectedUri après traitement
             selectedUri = null
             isLoading = false
         }
     }
-
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text("Console", style = MaterialTheme.typography.headlineMedium)
@@ -107,15 +130,16 @@ fun ConsoleScreen(messages: MutableList<String>) {
             Spacer(modifier = Modifier.width(8.dp))
             Button(onClick = {
                 if (inputText.isNotBlank()) {
-                    val result = prologConsole.query(inputText)
-                    messages.add("?- $inputText")
-                    messages.add(result)
-                    inputText = ""
+                    scope.launch {
+                        val result = prologConsole.query(inputText)
+                        messages.add("?- $inputText")
+                        messages.add(result)
+                        inputText = ""
+                    }
                 }
             }) { Text("Envoyer") }
         }
         Spacer(modifier = Modifier.height(8.dp))
-
         Row(modifier = Modifier.fillMaxWidth()) {
             // Bouton d'importation
             Button(
@@ -125,20 +149,22 @@ fun ConsoleScreen(messages: MutableList<String>) {
                 Text("Importer fichier (.pl)")
             }
             Spacer(modifier = Modifier.width(8.dp))
-
             Button(
                 onClick = {
-                    prologConsole.reset()
-                    messages.clear()
-
-                    val sharedPreferences = context.getSharedPreferences("console_prefs", Context.MODE_PRIVATE)
-                    sharedPreferences.edit().clear().apply()
+                    scope.launch {
+                        val resetResult = prologConsole.reset()
+                        messages.clear()
+                        messages.add(resetResult)
+                        val sharedPreferences = context.getSharedPreferences("console_prefs", Context.MODE_PRIVATE)
+                        sharedPreferences.edit().clear().apply()
+                    }
                 },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
             ) {
-                Text("Réinitialiser Console")
+                Text("Réinitialiser la console")
             }
+
         }
     }
 }
@@ -153,3 +179,11 @@ fun Context.getFileName(uri: Uri): String? {
     }
     return name
 }
+
+// Extension pour convertir une chaîne en littéral Prolog en échappant les apostrophes.
+fun String.quoteForProlog(): String {
+    return "'" + this.replace("\\", "\\\\")
+        .replace("\n", "\\n")
+        .replace("'", "\\'") + "'"
+}
+

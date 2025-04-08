@@ -24,6 +24,13 @@ roomKtx = "2.6.1"
 runtimeLivedata = "1.7.8"
 comAndroidLegacyKaptGradlePlugin = "8.11.0-alpha02"
 solveLibsClpfdJvm = "0.20.4"
+coreJvm = "1.0.4"
+unify = "1.0.4"
+theory = "1.0.4"
+parserCore = "1.0.4"
+parserTheory = "1.0.4"
+solveConcurrent = "1.0.4"
+solveStreams = "1.0.4"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -56,6 +63,13 @@ androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = 
 androidx-runtime-livedata = { group = "androidx.compose.runtime", name = "runtime-livedata", version.ref = "runtimeLivedata" }
 com-android-legacy-kapt-gradle-plugin = { group = "com.android.legacy-kapt", name = "com.android.legacy-kapt.gradle.plugin", version.ref = "comAndroidLegacyKaptGradlePlugin" }
 solve-libs-clpfd-jvm = { group = "it.unibo.tuprolog", name = "solve-libs-clpfd-jvm", version.ref = "solveLibsClpfdJvm" }
+core-jvm = { group = "it.unibo.tuprolog", name = "core-jvm", version.ref = "coreJvm" }
+unify = { group = "it.unibo.tuprolog", name = "unify", version.ref = "unify" }
+theory = { group = "it.unibo.tuprolog", name = "theory", version.ref = "theory" }
+parser-core = { group = "it.unibo.tuprolog", name = "parser-core", version.ref = "parserCore" }
+parser-theory = { group = "it.unibo.tuprolog", name = "parser-theory", version.ref = "parserTheory" }
+solve-concurrent = { group = "it.unibo.tuprolog", name = "solve-concurrent", version.ref = "solveConcurrent" }
+solve-streams = { group = "it.unibo.tuprolog", name = "solve-streams", version.ref = "solveStreams" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
