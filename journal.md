@@ -95,3 +95,19 @@ Il y a un gros bug qui bloque tout (tuprolog qui reconnait pas un pattern matchi
 [ ] Dans le README, rendre l'exécution du programme très claire
 [ ] Essayer de résoudre le bug (?)
 [ ] Trouver une autre solution (faire des appels sur un serveur qui fait tourner SWI-prolog)
+
+# 09/04/2025 Aubian
+
+DONE:
+
+[X] Dans le README, rendre l'exécution du programme très claire
+[X] Essayer de résoudre le bug (?)
+[X] Trouver une autre solution (faire des appels sur un serveur qui fait tourner SWI-prolog)
+
+Problème résolu en faisant des appels au serveur
+
+TODO:
+
+[ ] Connecter l'interface au client
+[ ] Rajouter des tests
+[ ] Notifications ? (je soupçonne que ce sera soit très dur, soit très facile)
