@@ -1,223 +1,192 @@
--- Suppression des tables et types existants pour repartir sur un schéma vierge.
-DROP TABLE IF EXISTS participants_disponibilites CASCADE;
-DROP TABLE IF EXISTS participants_incompatibilites CASCADE;
-DROP TABLE IF EXISTS participants_preferences CASCADE;
-DROP TABLE IF EXISTS participants_allergies CASCADE;
-DROP TABLE IF EXISTS participants_regimes CASCADE;
-DROP TABLE IF EXISTS participants_modes_transport CASCADE;
-DROP TABLE IF EXISTS participants_langues CASCADE;
-DROP TABLE IF EXISTS participants_activites_passees CASCADE;
+-- Suppression des tables et types existants
+DROP TABLE IF EXISTS Participant CASCADE;
+DROP TABLE IF EXISTS Regime CASCADE;
+DROP TABLE IF EXISTS Allergie CASCADE;
+DROP TABLE IF EXISTS ModeTransport CASCADE;
+DROP TABLE IF EXISTS Langue CASCADE;
+DROP TABLE IF EXISTS Activite CASCADE;
 
-DROP TABLE IF EXISTS activites_creneaux CASCADE;
-DROP TABLE IF EXISTS activites_allergies CASCADE;
-DROP TABLE IF EXISTS activites_regimes CASCADE;
-DROP TABLE IF EXISTS activites_modes_transport CASCADE;
-DROP TABLE IF EXISTS activites_langues CASCADE;
+DROP TABLE IF EXISTS ParticipantDisponilites CASCADE;
+DROP TABLE IF EXISTS ParticipantIncompatibilites CASCADE;
+DROP TABLE IF EXISTS ParticipantPreferences CASCADE;
+DROP TABLE IF EXISTS ParticipantPreferencesAlimentaires CASCADE;
+DROP TABLE IF EXISTS ParticipantAllergies CASCADE;
+DROP TABLE IF EXISTS ParticipantModesTransport CASCADE;
+DROP TABLE IF EXISTS ParticipantLangues CASCADE;
+DROP TABLE IF EXISTS ActivitesPassees CASCADE;
+DROP TABLE IF EXISTS ActiviteCreneaux CASCADE;
+DROP TABLE IF EXISTS ActiviteAllergies CASCADE;
+DROP TABLE IF EXISTS ActiviteRegimes CASCADE;
+DROP TABLE IF EXISTS ActiviteModesTransport CASCADE;
+DROP TABLE IF EXISTS ActiviteLangues CASCADE;
 
-DROP TABLE IF EXISTS participants CASCADE;
-DROP TABLE IF EXISTS activites CASCADE;
+DROP TYPE IF EXISTS niveau_energie_enum CASCADE;
+DROP TYPE IF EXISTS jour_semaine_enum CASCADE;
+DROP TYPE IF EXISTS intensite_enum CASCADE;
+DROP TYPE IF EXISTS lieu_activite_enum CASCADE;
 
-DROP TYPE IF EXISTS jour_semaine CASCADE;
-DROP TYPE IF EXISTS intensite_activite CASCADE;
-DROP TYPE IF EXISTS niveau_energie CASCADE;
-DROP TYPE IF EXISTS lieu_activite CASCADE;
+-- Types énumérés
 
-
--------------------------------------------------------------------------------
--- Création des types ENUM pour les champs spécifiques.
-CREATE TYPE jour_semaine AS ENUM (
-    'lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'
+-- Liste des niveaux d'énergie possibles (faible, moyen, élevé)
+CREATE TYPE niveau_energie_enum AS ENUM (
+    'faible', 'moyen', 'eleve'
 );
 
-CREATE TYPE intensite_activite AS ENUM (
-    'calme','moyen','actif','dynamique'
+-- Liste des jours de la semaine
+CREATE TYPE jour_semaine_enum AS ENUM (
+    'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'
 );
 
-CREATE TYPE niveau_energie AS ENUM (
-    'faible','moyen','eleve'
+CREATE TYPE intensite_enum AS ENUM (
+    'calme', 'moyen', 'actif', 'dynamique'
 );
 
-CREATE TYPE lieu_activite AS ENUM (
-    'interieur','exterieur'
+CREATE TYPE lieu_activite_enum AS ENUM (
+    'interieur', 'exterieur'
 );
 
+-- Tables
 
--------------------------------------------------------------------------------
--- Table "participants"
--- Stocke les informations principales d'un participant.
-CREATE TABLE participants (
-    participant_id         SERIAL        PRIMARY KEY,
-    nom                    TEXT          NOT NULL UNIQUE,
-    budget                 INT           NOT NULL CHECK (budget >= 0),
-    distance               INT           NOT NULL CHECK (distance >= 0),
-    temps_libre            INT           NOT NULL CHECK (temps_libre >= 0),
-    niveau_energie         niveau_energie NOT NULL,
-    age                    INT           NOT NULL CHECK (age >= 0),
-    participation_max_semaine INT        NOT NULL CHECK (participation_max_semaine >= 0)
+-- Participants
+CREATE TABLE Participant (
+    participant_id SERIAL PRIMARY KEY,
+    nom TEXT NOT NULL UNIQUE,
+    budget INT NOT NULL CHECK (budget >= 0),
+    distance INT NOT NULL CHECK (distance >= 0),
+    temps_libre INT NOT NULL CHECK (temps_libre >= 0),
+    niveau_energie niveau_energie_enum NOT NULL,
+    age INT NOT NULL CHECK (age >= 0),
+    participation_max_semaine INT NOT NULL CHECK (participation_max_semaine >= 0)
 );
 
-
--------------------------------------------------------------------------------
--- Table de liaison "participants_disponibilites"
--- Stocke les jours de la semaine où le participant est disponible.
-CREATE TABLE participants_disponibilites (
-    participant_id   INT           NOT NULL,
-    jour             jour_semaine  NOT NULL,
-    PRIMARY KEY (participant_id, jour),
-    FOREIGN KEY (participant_id) REFERENCES participants(participant_id) 
-        ON DELETE CASCADE
+-- Liste des régimes possibles (vegetarien, sans gluten, ...)
+CREATE TABLE Regime (
+    regime_id SERIAL PRIMARY KEY,
+    nom TEXT NOT NULL UNIQUE
 );
 
+-- Liste des allergies alimentaires possibles (gluten, lactose, ...)
+CREATE TABLE Allergie (
+    allergie_id SERIAL PRIMARY KEY,
+    nom TEXT NOT NULL UNIQUE
+);
 
--------------------------------------------------------------------------------
--- Table de liaison "participants_incompatibilites"
--- Stocke les participants incompatibles (p1 ne peut pas faire d'activité avec p2).
-CREATE TABLE participants_incompatibilites (
-    p1_id  INT NOT NULL,
-    p2_id  INT NOT NULL,
+-- Liste des modes de transport possibles (voiture, vélo, ...)
+CREATE TABLE ModeTransport (
+    mode_transport_id SERIAL PRIMARY KEY,
+    nom TEXT NOT NULL UNIQUE
+);
+
+-- Liste des langues parlées possibles (français, anglais, ...)
+CREATE TABLE Langue (
+    langue_id SERIAL PRIMARY KEY,
+    nom TEXT NOT NULL UNIQUE
+);
+
+-- Activités
+CREATE TABLE Activite (
+    activite_id SERIAL PRIMARY KEY,
+    nom TEXT NOT NULL UNIQUE,
+    prix INT NOT NULL CHECK (prix >= 0),
+    priorite INT NOT NULL CHECK (priorite >= 0),
+    duree INT NOT NULL CHECK (duree >= 0),
+    intensite intensite_enum NOT NULL,
+    lieu lieu_activite_enum NOT NULL,
+    energie_min niveau_energie_enum NOT NULL,
+    distance_moyenne INT NOT NULL CHECK (distance_moyenne >= 0),
+    participation_max_pers INT NOT NULL CHECK (participation_max_pers >= 0),
+    age_min INT NOT NULL CHECK (age_min >= 0)
+);
+
+-- Table de jointure pour les jours de la semaine où les participants sont disponibles
+CREATE TABLE ParticipantDisponilites (
+    participant_id INT NOT NULL REFERENCES Participant(participant_id) ON DELETE CASCADE,
+    jour jour_semaine_enum NOT NULL,
+    PRIMARY KEY (participant_id, jour)
+);
+
+-- Table de jointure pour lister les participants incompatibles
+-- (p1 ne peut pas faire d'activité avec p2).
+CREATE TABLE ParticipantIncompatibilites (
+    p1_id INT NOT NULL REFERENCES Participant(participant_id) ON DELETE CASCADE,
+    p2_id INT NOT NULL REFERENCES Participant(participant_id) ON DELETE CASCADE,
     PRIMARY KEY (p1_id, p2_id),
-    FOREIGN KEY (p1_id) REFERENCES participants(participant_id) ON DELETE CASCADE,
-    FOREIGN KEY (p2_id) REFERENCES participants(participant_id) ON DELETE CASCADE,
     CHECK (p1_id <> p2_id)
 );
 
-
--------------------------------------------------------------------------------
--- Table de liaison "participants_preferences"
--- Stocke les activités préférées par chaque participant.
-CREATE TABLE participants_preferences (
-    participant_id  INT  NOT NULL,
-    activite_id     INT  NOT NULL,
-    PRIMARY KEY (participant_id, activite_id),
-    FOREIGN KEY (participant_id) REFERENCES participants(participant_id) ON DELETE CASCADE,
-    FOREIGN KEY (activite_id)    REFERENCES activites(activite_id)      ON DELETE CASCADE
+-- Table de jointure pour lister les activités que le participant souhaite faire en priorité
+CREATE TABLE ParticipantPreferences (
+    participant_id INT NOT NULL REFERENCES Participant(participant_id) ON DELETE CASCADE,
+    activite_id INT NOT NULL REFERENCES Activite(activite_id) ON DELETE CASCADE,
+    PRIMARY KEY (participant_id, activite_id)
 );
 
-
--------------------------------------------------------------------------------
--- Table de liaison "participants_allergies"
--- Stocke la liste des allergies du participant (gluten, lactose...)
-CREATE TABLE participants_allergies (
-    participant_id  INT   NOT NULL,
-    allergie        TEXT  NOT NULL,
-    PRIMARY KEY (participant_id, allergie),
-    FOREIGN KEY (participant_id) REFERENCES participants(participant_id) ON DELETE CASCADE
+-- Table de jointure pour lister les régimes alimentaires du participant
+CREATE TABLE ParticipantPreferencesAlimentaires (
+    participant_id INT NOT NULL REFERENCES Participant(participant_id) ON DELETE CASCADE,
+    regime_id INT NOT NULL REFERENCES Regime(regime_id) ON DELETE CASCADE,
+    PRIMARY KEY (participant_id, regime_id)
 );
 
-
--------------------------------------------------------------------------------
--- Table de liaison "participants_regimes"
--- Stocke la liste des régimes alimentaires du participant (vegetarien, halal...)
-CREATE TABLE participants_regimes (
-    participant_id  INT   NOT NULL,
-    regime          TEXT  NOT NULL,
-    PRIMARY KEY (participant_id, regime),
-    FOREIGN KEY (participant_id) REFERENCES participants(participant_id) ON DELETE CASCADE
+-- Table de jointure pour lister les allergies alimentaires du participant
+CREATE TABLE ParticipantAllergies (
+    participant_id INT NOT NULL REFERENCES Participant(participant_id) ON DELETE CASCADE,
+    allergie_id INT NOT NULL REFERENCES Allergie(allergie_id) ON DELETE CASCADE,
+    PRIMARY KEY (participant_id, allergie_id)
 );
 
-
--------------------------------------------------------------------------------
--- Table de liaison "participants_modes_transport"
--- Stocke les modes de transport utilisés par le participant (voiture, vélo...)
-CREATE TABLE participants_modes_transport (
-    participant_id  INT   NOT NULL,
-    mode_transport  TEXT  NOT NULL,
-    PRIMARY KEY (participant_id, mode_transport),
-    FOREIGN KEY (participant_id) REFERENCES participants(participant_id) ON DELETE CASCADE
+-- Table de jointure pour lister les modes de transport utilisés par le participant
+CREATE TABLE ParticipantModesTransport (
+    participant_id INT NOT NULL REFERENCES Participant(participant_id) ON DELETE CASCADE,
+    mode_transport_id INT NOT NULL REFERENCES ModeTransport(mode_transport_id) ON DELETE CASCADE,
+    PRIMARY KEY (participant_id, mode_transport_id)
 );
 
-
--------------------------------------------------------------------------------
--- Table de liaison "participants_langues"
--- Stocke les langues parlées par un participant (francais, anglais...)
-CREATE TABLE participants_langues (
-    participant_id  INT   NOT NULL,
-    langue          TEXT  NOT NULL,
-    PRIMARY KEY (participant_id, langue),
-    FOREIGN KEY (participant_id) REFERENCES participants(participant_id) ON DELETE CASCADE
+-- Table de jointure pour lister les langues parlées par le participant
+CREATE TABLE ParticipantLangues (
+    participant_id INT NOT NULL REFERENCES Participant(participant_id) ON DELETE CASCADE,
+    langue_id INT NOT NULL REFERENCES Langue(langue_id) ON DELETE CASCADE,
+    PRIMARY KEY (participant_id, langue_id)
 );
 
-
--------------------------------------------------------------------------------
--- Table de liaison "participants_activites_passees"
--- Stocke les activités déjà pratiquées par un participant (cette semaine)
--- pour éviter de proposer les mêmes activités.
-CREATE TABLE participants_activites_passees (
-    participant_id  INT   NOT NULL,
-    activite_id     INT   NOT NULL,
-    PRIMARY KEY (participant_id, activite_id),
-    FOREIGN KEY (participant_id) REFERENCES participants(participant_id) ON DELETE CASCADE,
-    FOREIGN KEY (activite_id)    REFERENCES activites(activite_id)      ON DELETE CASCADE
+-- Liste des activités déjà pratiquées par le participant cette semaine
+CREATE TABLE ActivitesPassees (
+    participant_id INT NOT NULL REFERENCES Participant(participant_id) ON DELETE CASCADE,
+    activite_id INT NOT NULL REFERENCES Activite(activite_id) ON DELETE CASCADE,
+    PRIMARY KEY (participant_id, activite_id)
 );
 
-
--------------------------------------------------------------------------------
--- Table "activites"
--- Stocke les informations principales sur les activités.
-CREATE TABLE activites (
-    activite_id        SERIAL          PRIMARY KEY,
-    nom                TEXT            NOT NULL UNIQUE,
-    prix               INT             NOT NULL CHECK (prix >= 0),
-    priorite           INT             NOT NULL CHECK (priorite >= 0),
-    duree              INT             NOT NULL CHECK (duree >= 0),
-    intensite          intensite_activite NOT NULL,
-    lieu               lieu_activite   NOT NULL,
-    distance_moyenne   INT             NOT NULL CHECK (distance_moyenne >= 0),
-    participation_max_pers INT         NOT NULL CHECK (participation_max_pers >= 0),
-    age_min            INT             NOT NULL CHECK (age_min >= 0)
+-- Table de jointure pour lister les jours de la semaine où l'on peut faire l'activité
+CREATE TABLE ActiviteCreneaux (
+    activite_id INT NOT NULL REFERENCES Activite(activite_id) ON DELETE CASCADE,
+    jour jour_semaine_enum NOT NULL,
+    PRIMARY KEY (activite_id, jour)
 );
 
-
--------------------------------------------------------------------------------
--- Table de liaison "activites_creneaux"
--- Stocke les jours de la semaine où l'activité est possible.
-CREATE TABLE activites_creneaux (
-    activite_id    INT          NOT NULL,
-    jour           jour_semaine NOT NULL,
-    PRIMARY KEY (activite_id, jour),
-    FOREIGN KEY (activite_id) REFERENCES activites(activite_id) ON DELETE CASCADE
+-- Table de jointure pour lister les allergies alimentaires éventuelles pour une activité
+CREATE TABLE ActiviteAllergies (
+    activite_id INT NOT NULL REFERENCES Activite(activite_id) ON DELETE CASCADE,
+    allergie_id INT NOT NULL REFERENCES Allergie(allergie_id) ON DELETE CASCADE,
+    PRIMARY KEY (activite_id, allergie_id)
 );
 
-
--------------------------------------------------------------------------------
--- Table de liaison "activites_allergies"
--- Stocke la liste des allergènes  pour une activité (gluten, lactose...)
-CREATE TABLE activites_allergies (
-    activite_id    INT   NOT NULL,
-    allergie       TEXT  NOT NULL,
-    PRIMARY KEY (activite_id, allergie),
-    FOREIGN KEY (activite_id) REFERENCES activites(activite_id) ON DELETE CASCADE
+-- Table de jointure pour lister les régimes alimentaires éventuels pour une activité
+CREATE TABLE ActiviteRegimes (
+    activite_id INT NOT NULL REFERENCES Activite(activite_id) ON DELETE CASCADE,
+    regime_id INT NOT NULL REFERENCES Regime(regime_id) ON DELETE CASCADE,
+    PRIMARY KEY (activite_id, regime_id)
 );
 
-
--------------------------------------------------------------------------------
--- Table de liaison "activites_regimes"
--- Stocke la liste des régimes alimentaires pour une activité (vegetarien, halal...)
-CREATE TABLE activites_regimes (
-    activite_id    INT   NOT NULL,
-    regime         TEXT  NOT NULL,
-    PRIMARY KEY (activite_id, regime),
-    FOREIGN KEY (activite_id) REFERENCES activites(activite_id) ON DELETE CASCADE
+-- Table de jointure pour lister les modes de transport possibles pour se rendre à l'activité
+CREATE TABLE ActiviteModesTransport (
+    activite_id INT NOT NULL REFERENCES Activite(activite_id) ON DELETE CASCADE,
+    mode_transport_id INT NOT NULL REFERENCES ModeTransport(mode_transport_id) ON DELETE CASCADE,
+    PRIMARY KEY (activite_id, mode_transport_id)
 );
 
-
--------------------------------------------------------------------------------
--- Table de liaison "activites_modes_transport"
--- Stocke les modes de transport possibles pour l'activité (voiture, vélo...)
-CREATE TABLE activites_modes_transport (
-    activite_id     INT   NOT NULL,
-    mode_transport  TEXT  NOT NULL,
-    PRIMARY KEY (activite_id, mode_transport),
-    FOREIGN KEY (activite_id) REFERENCES activites(activite_id) ON DELETE CASCADE
-);
-
-
--------------------------------------------------------------------------------
--- Table de liaison "activites_langues"
--- Stocke les langues requises pour l'activité (francais, anglais...)
-CREATE TABLE activites_langues (
-    activite_id   INT   NOT NULL,
-    langue        TEXT  NOT NULL,
-    PRIMARY KEY (activite_id, langue),
-    FOREIGN KEY (activite_id) REFERENCES activites(activite_id) ON DELETE CASCADE
+-- Table de jointure pour lister les langues parlées requises pour une activité
+CREATE TABLE ActiviteLangues (
+    activite_id INT NOT NULL REFERENCES Activite(activite_id) ON DELETE CASCADE,
+    langue_id INT NOT NULL REFERENCES Langue(langue_id) ON DELETE CASCADE,
+    PRIMARY KEY (activite_id, langue_id)
 );
