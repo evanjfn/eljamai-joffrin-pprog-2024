@@ -6,7 +6,7 @@ DROP TABLE IF EXISTS ModeTransport CASCADE;
 DROP TABLE IF EXISTS Langue CASCADE;
 DROP TABLE IF EXISTS Activite CASCADE;
 
-DROP TABLE IF EXISTS ParticipantDisponilites CASCADE;
+DROP TABLE IF EXISTS ParticipantDisponibilites CASCADE;
 DROP TABLE IF EXISTS ParticipantIncompatibilites CASCADE;
 DROP TABLE IF EXISTS ParticipantPreferences CASCADE;
 DROP TABLE IF EXISTS ParticipantPreferencesAlimentaires CASCADE;
@@ -99,7 +99,7 @@ CREATE TABLE Activite (
 );
 
 -- Table de jointure pour les jours de la semaine où les participants sont disponibles
-CREATE TABLE ParticipantDisponilites (
+CREATE TABLE ParticipantDisponibilites (
     participant_id INT NOT NULL REFERENCES Participant(participant_id) ON DELETE CASCADE,
     jour jour_semaine_enum NOT NULL,
     PRIMARY KEY (participant_id, jour)
