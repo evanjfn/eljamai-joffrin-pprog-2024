@@ -17,12 +17,13 @@ import androidx.navigation.compose.rememberNavController
 @Composable
 fun MainScreen(messages: MutableList<String>) {
     val navController = rememberNavController()
-    val screens = listOf(Screen.Console, Screen.Persons, Screen.Activities)
+    // Seuls les trois onglets principaux dans la barre de navigation
+    val bottomScreens = listOf(Screen.Console, Screen.Participants, Screen.Activities)
     Scaffold(
         bottomBar = {
             NavigationBar {
                 val currentRoute = currentRoute(navController)
-                screens.forEach { screen ->
+                bottomScreens.forEach { screen ->
                     NavigationBarItem(
                         icon = { screen.icon() },
                         label = { Text(screen.label) },
@@ -45,8 +46,21 @@ fun MainScreen(messages: MutableList<String>) {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.Console.route) { ConsoleScreen(messages) }
-            composable(Screen.Persons.route) { PersonsScreen() }
+            composable(Screen.Participants.route) {
+                ParticipantManagementScreen(
+                    onNavigateToRegimeManagement = { navController.navigate(Screen.Regimes.route) },
+                    onNavigateToAllergieManagement = { navController.navigate(Screen.Allergies.route) },
+                    onNavigateToLangueManagement = { navController.navigate(Screen.Langues.route) },
+                    onNavigateToModeTransportManagement = { navController.navigate(Screen.ModesTransport.route) }
+                )
+            }
             composable(Screen.Activities.route) { ActivitiesScreen() }
+
+            // Écrans non affichés mais accessibles par navigation
+            composable(Screen.Allergies.route) { AllergieManagementScreen() }
+            composable(Screen.Regimes.route) { RegimeManagementScreen() }
+            composable(Screen.Langues.route) { LangueManagementScreen() }
+            composable(Screen.ModesTransport.route) { ModeTransportManagementScreen() }
         }
     }
 }

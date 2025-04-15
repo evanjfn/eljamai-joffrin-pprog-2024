@@ -2,11 +2,9 @@ package fr.team92.pprog2024.viewmodel
 
 import android.app.Application
 import android.content.Context
-import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.compose.runtime.mutableStateListOf
-import androidx.lifecycle.AndroidViewModel
 import androidx.core.content.edit
+import androidx.lifecycle.AndroidViewModel
 
 /**
  * ViewModel pour la console

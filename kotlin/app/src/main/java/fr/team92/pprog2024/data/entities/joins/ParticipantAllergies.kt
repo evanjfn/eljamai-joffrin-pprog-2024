@@ -1,0 +1,29 @@
+package fr.team92.pprog2024.data.entities.joins
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import fr.team92.pprog2024.data.entities.Allergie
+import fr.team92.pprog2024.data.entities.Participant
+
+@Entity(
+    tableName = "ParticipantAllergies",
+    primaryKeys = ["participant_id", "allergie_id"],
+    foreignKeys = [
+        ForeignKey(
+            entity = Participant::class,
+            parentColumns = ["participant_id"],
+            childColumns = ["participant_id"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = Allergie::class,
+            parentColumns = ["allergie_id"],
+            childColumns = ["allergie_id"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ]
+)
+data class ParticipantAllergies(
+    val participant_id: Int,
+    val allergie_id: Int
+)

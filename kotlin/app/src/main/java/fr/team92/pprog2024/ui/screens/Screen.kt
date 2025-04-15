@@ -15,6 +15,10 @@ import androidx.compose.runtime.Composable
  */
 sealed class Screen(val route: String, val label: String, val icon: @Composable () -> Unit) {
     data object Console : Screen("console", "Console", { Icon(Icons.Filled.Edit, contentDescription = "Console") })
-    data object Persons : Screen("persons", "Personnes", { Icon(Icons.Filled.Person, contentDescription = "Personnes") })
+    data object Participants : Screen("participants", "Participants", { Icon(Icons.Filled.Person, contentDescription = "Participants") })
+    data object Allergies : Screen("allergies", "Allergies", { Icon(Icons.Filled.Edit, contentDescription = "Allergies") })
+    data object Regimes : Screen("regimes", "Régimes", { Icon(Icons.Filled.Edit, contentDescription = "Régimes") })
+    data object Langues : Screen("langues", "Langues", { Icon(Icons.Filled.Edit, contentDescription = "Langues") })
+    data object ModesTransport : Screen("modes_transport", "Modes de transport", { Icon(Icons.Filled.Edit, contentDescription = "Modes de transport") })
     data object Activities : Screen("activities", "Activités", { Icon(Icons.Filled.DateRange, contentDescription = "Activités") })
 }
