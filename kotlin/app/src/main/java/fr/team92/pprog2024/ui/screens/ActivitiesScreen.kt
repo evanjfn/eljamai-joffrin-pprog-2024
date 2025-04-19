@@ -3,6 +3,8 @@ package fr.team92.pprog2024.ui.screens
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -10,23 +12,47 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import fr.team92.pprog2024.data.entities.Activite
+import fr.team92.pprog2024.ui.components.ActivityRow
+import fr.team92.pprog2024.ui.components.ActivityFormDialog
+import fr.team92.pprog2024.viewmodel.bdd.ActiviteViewModel
 
+/**
+ * Écran principal de gestion des activités.
+ *
+ * Affiche la liste des activités existantes et un bouton pour en ajouter
+ * ou modifier
+ *
+ * @param activiteViewModel ViewModel servant à recuperer la liste des activités
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActivitiesScreen(
-    onAddClick: () -> Unit = {}
+    activiteViewModel: ActiviteViewModel = viewModel()
 ) {
+    val activites by activiteViewModel.activites.observeAsState(emptyList())
+
+    var showDialog by remember { mutableStateOf(false) }
+    var selectedActivite by remember { mutableStateOf<Activite?>(null) }
+
     Scaffold(
         topBar = {
             TopAppBar(title = { Text("Gérer les activités") })
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddClick) {
-                Icon(Icons.Default.Add, contentDescription = "Ajouter")
+            FloatingActionButton(onClick = {
+                selectedActivite = null
+                showDialog = true
+            }) {
+                Icon(Icons.Default.Add, contentDescription = "Ajouter une activité")
             }
         }
     ) { padding ->
@@ -34,8 +60,39 @@ fun ActivitiesScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp)
         ) {
+            // génère une ligne pour chaque Activite en utilisant activite_id comme clé
+            items(
+                items = activites,
+                key = { it.activite_id }
+            ) {
+                activite ->
+                ActivityRow(
+                    activite = activite,
+                    onEdit = {
+                        selectedActivite = it
+                        showDialog = true
+                    },
+                    onDelete = { activiteViewModel.deleteActivite(it) }
+                )
+            }
         }
+    }
+
+    // On affiche le formulaire si showDialog est vrai
+    if (showDialog) {
+        ActivityFormDialog(
+            activite = selectedActivite,
+            onDismiss = { showDialog = false },
+            onSave = { formData ->
+                if (selectedActivite == null) {
+                    activiteViewModel.addActivite(formData.activite)
+                } else {
+                    activiteViewModel.updateActivite(formData.activite)
+                }
+                showDialog = false
+                //TODO
+            }
+        )
     }
 }
