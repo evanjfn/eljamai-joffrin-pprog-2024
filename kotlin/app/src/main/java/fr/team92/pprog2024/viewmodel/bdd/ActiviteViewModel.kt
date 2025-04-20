@@ -26,10 +26,11 @@ class ActiviteViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun addActivite(activite: Activite) {
+    fun addActivite(activite: Activite, onResult: (Long) -> Unit) {
         viewModelScope.launch {
-            activiteDao.insertActivite(activite)
+            val newId = activiteDao.insertActivite(activite)
             loadActivites()
+            onResult(newId)
         }
     }
 

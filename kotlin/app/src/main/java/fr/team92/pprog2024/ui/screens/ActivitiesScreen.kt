@@ -21,9 +21,11 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.team92.pprog2024.data.entities.Activite
+import fr.team92.pprog2024.data.entities.joins.*
 import fr.team92.pprog2024.ui.components.ActivityFormDialog
 import fr.team92.pprog2024.ui.components.ActivityRow
 import fr.team92.pprog2024.viewmodel.bdd.ActiviteViewModel
+import fr.team92.pprog2024.viewmodel.bdd.joins.*
 
 /**
  * Écran principal de gestion des activités.
@@ -39,6 +41,13 @@ fun ActivitiesScreen(
     activiteViewModel: ActiviteViewModel = viewModel()
 ) {
     val activites by activiteViewModel.activites.observeAsState(emptyList())
+
+    // ViewModels pour les jointures
+    val creneauxVM: ActiviteCreneauxViewModel = viewModel()
+    val allergiesVM: ActiviteAllergiesViewModel = viewModel()
+    val regimesVM: ActiviteRegimesViewModel = viewModel()
+    val languesVM: ActiviteLanguesViewModel = viewModel()
+    val modesVM: ActiviteModesTransportViewModel = viewModel()
 
     var showDialog by remember { mutableStateOf(false) }
     var selectedActivite by remember { mutableStateOf<Activite?>(null) }
@@ -85,13 +94,34 @@ fun ActivitiesScreen(
             activite = selectedActivite,
             onDismiss = { showDialog = false },
             onSave = { formData ->
-                if (selectedActivite == null) {
-                    activiteViewModel.addActivite(formData.activite)
+                val activiteId = if (selectedActivite == null) {
+                    var newId = -1
+                    activiteViewModel.addActivite(formData.activite) { id ->
+                        newId = id.toInt()
+                    }
+                    newId
                 } else {
                     activiteViewModel.updateActivite(formData.activite)
+                    formData.activite.activite_id
                 }
+
+                formData.creneaux.forEach { jour ->
+                    creneauxVM.addCreneau(ActiviteCreneaux(activiteId, jour))
+                }
+                formData.allergies.forEach { allergyId ->
+                    allergiesVM.addAllergy(ActiviteAllergies(activiteId, allergyId))
+                }
+                formData.regimes.forEach { regimeId ->
+                    regimesVM.addRegime(ActiviteRegimes(activiteId, regimeId))
+                }
+                formData.langues.forEach { langueId ->
+                    languesVM.addLangue(ActiviteLangues(activiteId, langueId))
+                }
+                formData.modesTransport.forEach { modeId ->
+                    modesVM.addModeTransport(ActiviteModesTransport(activiteId, modeId))
+                }
+
                 showDialog = false
-                //TODO
             }
         )
     }
