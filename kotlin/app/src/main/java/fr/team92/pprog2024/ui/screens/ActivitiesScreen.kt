@@ -94,31 +94,43 @@ fun ActivitiesScreen(
             activite = selectedActivite,
             onDismiss = { showDialog = false },
             onSave = { formData ->
-                val activiteId = if (selectedActivite == null) {
-                    var newId = -1
-                    activiteViewModel.addActivite(formData.activite) { id ->
-                        newId = id.toInt()
+                if (selectedActivite == null) {
+                    activiteViewModel.addActivite(formData.activite) { newId ->
+                        formData.creneaux.forEach { jour ->
+                            creneauxVM.addCreneau(ActiviteCreneaux(newId.toInt(), jour))
+                        }
+                        formData.allergies.forEach { allergieId ->
+                            allergiesVM.addAllergy(ActiviteAllergies(newId.toInt(), allergieId))
+                        }
+                        formData.regimes.forEach { regimeId ->
+                            regimesVM.addRegime(ActiviteRegimes(newId.toInt(), regimeId))
+                        }
+                        formData.langues.forEach { langueId ->
+                            languesVM.addLangue(ActiviteLangues(newId.toInt(), langueId))
+                        }
+                        formData.modesTransport.forEach { modeId ->
+                            modesVM.addModeTransport(ActiviteModesTransport(newId.toInt(), modeId))
+                        }
                     }
-                    newId
                 } else {
+                    val id = formData.activite.activite_id
                     activiteViewModel.updateActivite(formData.activite)
-                    formData.activite.activite_id
-                }
 
-                formData.creneaux.forEach { jour ->
-                    creneauxVM.addCreneau(ActiviteCreneaux(activiteId, jour))
-                }
-                formData.allergies.forEach { allergyId ->
-                    allergiesVM.addAllergy(ActiviteAllergies(activiteId, allergyId))
-                }
-                formData.regimes.forEach { regimeId ->
-                    regimesVM.addRegime(ActiviteRegimes(activiteId, regimeId))
-                }
-                formData.langues.forEach { langueId ->
-                    languesVM.addLangue(ActiviteLangues(activiteId, langueId))
-                }
-                formData.modesTransport.forEach { modeId ->
-                    modesVM.addModeTransport(ActiviteModesTransport(activiteId, modeId))
+                    formData.creneaux.forEach { jour ->
+                        creneauxVM.addCreneau(ActiviteCreneaux(id, jour))
+                    }
+                    formData.allergies.forEach { allergieId ->
+                        allergiesVM.addAllergy(ActiviteAllergies(id, allergieId))
+                    }
+                    formData.regimes.forEach { regimeId ->
+                        regimesVM.addRegime(ActiviteRegimes(id, regimeId))
+                    }
+                    formData.langues.forEach { langueId ->
+                        languesVM.addLangue(ActiviteLangues(id, langueId))
+                    }
+                    formData.modesTransport.forEach { modeId ->
+                        modesVM.addModeTransport(ActiviteModesTransport(id, modeId))
+                    }
                 }
 
                 showDialog = false
