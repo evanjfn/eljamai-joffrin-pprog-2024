@@ -21,8 +21,8 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.team92.pprog2024.data.entities.Activite
-import fr.team92.pprog2024.ui.components.ActivityRow
 import fr.team92.pprog2024.ui.components.ActivityFormDialog
+import fr.team92.pprog2024.ui.components.ActivityRow
 import fr.team92.pprog2024.viewmodel.bdd.ActiviteViewModel
 
 /**
