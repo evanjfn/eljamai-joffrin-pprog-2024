@@ -14,4 +14,7 @@ interface ActiviteLanguesDao {
 
     @Query("SELECT * FROM ActiviteLangues WHERE activite_id = :activiteId")
     suspend fun getLanguesForActivite(activiteId: Int): List<ActiviteLangues>
+
+    @Query("DELETE FROM ActiviteLangues WHERE activite_id = :activiteId")
+    suspend fun clearLangues(activiteId: Int)
 }

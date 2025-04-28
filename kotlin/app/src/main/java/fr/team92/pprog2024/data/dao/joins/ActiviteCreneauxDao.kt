@@ -14,4 +14,7 @@ interface ActiviteCreneauxDao {
 
     @Query("SELECT * FROM ActiviteCreneaux WHERE activite_id = :activiteId")
     suspend fun getCreneauxForActivite(activiteId: Int): List<ActiviteCreneaux>
+
+    @Query("DELETE FROM ActiviteCreneaux WHERE activite_id = :activiteId")
+    suspend fun clearCreneaux(activiteId: Int)
 }

@@ -14,4 +14,7 @@ interface ActiviteRegimesDao {
 
     @Query("SELECT * FROM ActiviteRegimes WHERE activite_id = :activiteId")
     suspend fun getRegimesForActivite(activiteId: Int): List<ActiviteRegimes>
+
+    @Query("DELETE FROM ActiviteRegimes WHERE activite_id = :activiteId")
+    suspend fun clearRegimes(activiteId: Int)
 }

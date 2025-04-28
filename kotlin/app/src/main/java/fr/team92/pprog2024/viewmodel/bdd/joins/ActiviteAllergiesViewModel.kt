@@ -27,4 +27,11 @@ class ActiviteAllergiesViewModel(application: Application) : AndroidViewModel(ap
             loadAllergies(allergy.activite_id)
         }
     }
+
+    /** Supprime toutes les allergies pour cette activité */
+    fun clearAllergies(activiteId: Int) {
+        viewModelScope.launch {
+            dao.clearAllergies(activiteId)
+        }
+    }
 }

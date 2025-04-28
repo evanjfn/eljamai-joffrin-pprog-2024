@@ -27,4 +27,11 @@ class ActiviteLanguesViewModel(application: Application) : AndroidViewModel(appl
             loadLangues(item.activite_id)
         }
     }
+
+    /** Supprime tous les langues pour cette activité */
+    fun clearLangues(activiteId: Int) {
+        viewModelScope.launch {
+            dao.clearLangues(activiteId)
+        }
+    }
 }

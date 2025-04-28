@@ -27,4 +27,11 @@ class ActiviteCreneauxViewModel(application: Application) : AndroidViewModel(app
             loadCreneaux(creneau.activite_id)
         }
     }
+
+    /** Supprime tous les créneaux pour cette activité */
+    fun clearCreneaux(activiteId: Int) {
+        viewModelScope.launch {
+            dao.clearCreneaux(activiteId)
+        }
+    }
 }

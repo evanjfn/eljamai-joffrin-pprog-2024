@@ -27,4 +27,12 @@ class ActiviteRegimesViewModel(application: Application) : AndroidViewModel(appl
             loadRegimes(regime.activite_id)
         }
     }
+
+    /** Supprime tous les régimes pour cette activité */
+    fun clearRegimes(activiteId: Int) {
+        viewModelScope.launch {
+            dao.clearRegimes(activiteId)
+        }
+    }
+
 }

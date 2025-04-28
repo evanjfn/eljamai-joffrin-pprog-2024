@@ -116,6 +116,12 @@ fun ActivitiesScreen(
                     val id = formData.activite.activite_id
                     activiteViewModel.updateActivite(formData.activite)
 
+                    creneauxVM.clearCreneaux(id)
+                    allergiesVM.clearAllergies(id)
+                    regimesVM.clearRegimes(id)
+                    languesVM.clearLangues(id)
+                    modesVM.clearModesTransport(id)
+
                     formData.creneaux.forEach { jour ->
                         creneauxVM.addCreneau(ActiviteCreneaux(id, jour))
                     }
