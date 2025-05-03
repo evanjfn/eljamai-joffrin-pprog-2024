@@ -6,15 +6,17 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.team92.pprog2024.data.entities.Activite
+import fr.team92.pprog2024.data.entities.Allergie
+import fr.team92.pprog2024.data.entities.Langue
+import fr.team92.pprog2024.data.entities.ModeTransport
+import fr.team92.pprog2024.data.entities.Regime
 import fr.team92.pprog2024.data.entities.enums.*
 import fr.team92.pprog2024.viewmodel.bdd.*
 
@@ -49,7 +51,15 @@ data class ActivityFormData(
 fun ActivityFormDialog(
     activite: Activite?,
     onDismiss: () -> Unit,
-    onSave: (ActivityFormData) -> Unit
+    onSave: (ActivityFormData) -> Unit,
+    onManageAllergies: () -> Unit,
+    onManageRegimes: () -> Unit,
+    onManageLangues: () -> Unit,
+    onManageModesTransport: () -> Unit,
+    availableAllergies:   List<Allergie>,
+    availableRegimes:     List<Regime>,
+    availableLangues:     List<Langue>,
+    availableModesTransport: List<ModeTransport>
 ) {
     // Initialisation des champs et des listes de sélection
     var nom by rememberSaveable { mutableStateOf(activite?.nom ?: "") }
@@ -80,29 +90,22 @@ fun ActivityFormDialog(
         restore = { it.toMutableStateList() }
     )) { mutableStateListOf<JourSemaine>() }
 
-    val allergieVM: AllergieViewModel = viewModel()
-    val allAllergies by allergieVM.allergies.observeAsState(emptyList())
+
     val selectedAllergies = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { it.toMutableStateList() }
     )) { mutableStateListOf<Int>() }
 
-    val regimeVM: RegimeViewModel = viewModel()
-    val allRegimes by regimeVM.regimes.observeAsState(emptyList())
     val selectedRegimes = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { it.toMutableStateList() }
     )) { mutableStateListOf<Int>() }
 
-    val langueVM: LangueViewModel = viewModel()
-    val allLangues by langueVM.langues.observeAsState(emptyList())
     val selectedLangues = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { it.toMutableStateList() }
     )) { mutableStateListOf<Int>() }
 
-    val modeVM: ModeTransportViewModel = viewModel()
-    val allModes by modeVM.modesTransport.observeAsState(emptyList())
     val selectedModes = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { it.toMutableStateList() }
@@ -162,7 +165,8 @@ fun ActivityFormDialog(
                         onValueChange = {},
                         readOnly = true,
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expandedIntensite) },
-                        modifier = Modifier.fillMaxWidth().menuAnchor()
+                        modifier = Modifier
+                            .fillMaxWidth()
                     )
                     ExposedDropdownMenu(
                         expanded = expandedIntensite,
@@ -192,7 +196,8 @@ fun ActivityFormDialog(
                         onValueChange = {},
                         readOnly = true,
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expandedLieu) },
-                        modifier = Modifier.fillMaxWidth().menuAnchor()
+                        modifier = Modifier
+                            .fillMaxWidth()
                     )
                     ExposedDropdownMenu(
                         expanded = expandedLieu,
@@ -222,7 +227,8 @@ fun ActivityFormDialog(
                         onValueChange = {},
                         readOnly = true,
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expandedEnergie) },
-                        modifier = Modifier.fillMaxWidth().menuAnchor()
+                        modifier = Modifier
+                            .fillMaxWidth()
                     )
                     ExposedDropdownMenu(
                         expanded = expandedEnergie,
@@ -284,8 +290,18 @@ fun ActivityFormDialog(
 
                 Spacer(Modifier.height(12.dp))
 
-                Text("Allergies")
-                allAllergies.forEach { allergie ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Allergies")
+                    OutlinedButton(onClick = onManageAllergies) {
+                        Text("Gérer les allergies")
+                    }
+                }
+
+                availableAllergies.forEach { allergie ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
                             checked = selectedAllergies.contains(allergie.allergie_id),
@@ -300,8 +316,18 @@ fun ActivityFormDialog(
 
                 Spacer(Modifier.height(12.dp))
 
-                Text("Régimes alimentaires")
-                allRegimes.forEach { regime ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Régimes alimentaires")
+                    OutlinedButton(onClick = onManageRegimes) {
+                        Text("Gérer les régimes")
+                    }
+                }
+
+                availableRegimes.forEach { regime ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
                             checked = selectedRegimes.contains(regime.regime_id),
@@ -316,8 +342,18 @@ fun ActivityFormDialog(
 
                 Spacer(Modifier.height(12.dp))
 
-                Text("Langues requises")
-                allLangues.forEach { langue ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Langues requises")
+                    OutlinedButton(onClick = onManageLangues){
+                        Text("Gérer les langues")
+                    }
+                }
+
+                availableLangues.forEach { langue ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
                             checked = selectedLangues.contains(langue.langue_id),
@@ -332,8 +368,18 @@ fun ActivityFormDialog(
 
                 Spacer(Modifier.height(12.dp))
 
-                Text("Modes de transport")
-                allModes.forEach { mode ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Modes de transport")
+                    OutlinedButton(onClick = onManageModesTransport){
+                        Text("Gérer les transports")
+                    }
+                }
+
+                availableModesTransport.forEach { mode ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
                             checked = selectedModes.contains(mode.mode_transport_id),
