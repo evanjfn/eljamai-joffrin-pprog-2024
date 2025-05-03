@@ -25,6 +25,10 @@ import fr.team92.pprog2024.data.entities.joins.*
 import fr.team92.pprog2024.ui.components.ActivityFormDialog
 import fr.team92.pprog2024.ui.components.ActivityRow
 import fr.team92.pprog2024.viewmodel.bdd.ActiviteViewModel
+import fr.team92.pprog2024.viewmodel.bdd.AllergieViewModel
+import fr.team92.pprog2024.viewmodel.bdd.LangueViewModel
+import fr.team92.pprog2024.viewmodel.bdd.ModeTransportViewModel
+import fr.team92.pprog2024.viewmodel.bdd.RegimeViewModel
 import fr.team92.pprog2024.viewmodel.bdd.joins.*
 
 /**
@@ -38,7 +42,11 @@ import fr.team92.pprog2024.viewmodel.bdd.joins.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActivitiesScreen(
-    activiteViewModel: ActiviteViewModel = viewModel()
+    activiteViewModel: ActiviteViewModel = viewModel(),
+    onNavigateToRegimeManagement: () -> Unit = {},
+    onNavigateToAllergieManagement: () -> Unit = {},
+    onNavigateToLangueManagement: () -> Unit = {},
+    onNavigateToModeTransportManagement: () -> Unit = {}
 ) {
     val activites by activiteViewModel.activites.observeAsState(emptyList())
 
@@ -48,6 +56,18 @@ fun ActivitiesScreen(
     val regimesVM: ActiviteRegimesViewModel = viewModel()
     val languesVM: ActiviteLanguesViewModel = viewModel()
     val modesVM: ActiviteModesTransportViewModel = viewModel()
+
+    val allergiesViewModel: AllergieViewModel = viewModel()
+    val regimesViewModel: RegimeViewModel = viewModel()
+    val languesViewModel: LangueViewModel = viewModel()
+    val modesViewModel: ModeTransportViewModel = viewModel()
+
+    // Récupèration des listes
+    val allergiesList by viewModel<AllergieViewModel>().allergies.observeAsState(emptyList())
+    val langueList by viewModel<LangueViewModel>().langues.observeAsState(emptyList())
+    val modesTransportList by viewModel<ModeTransportViewModel>().modesTransport.observeAsState(emptyList())
+    val regimeList by viewModel<RegimeViewModel>().regimes.observeAsState(emptyList())
+
 
     var showDialog by remember { mutableStateOf(false) }
     var selectedActivite by remember { mutableStateOf<Activite?>(null) }
@@ -140,7 +160,16 @@ fun ActivitiesScreen(
                 }
 
                 showDialog = false
-            }
+            },
+            onManageRegimes = onNavigateToRegimeManagement,
+            onManageAllergies = onNavigateToAllergieManagement,
+            onManageLangues = onNavigateToLangueManagement,
+            onManageModesTransport = onNavigateToModeTransportManagement,
+
+            availableAllergies      = allergiesList,
+            availableRegimes        = regimeList,
+            availableLangues        = langueList,
+            availableModesTransport = modesTransportList
         )
     }
 }
