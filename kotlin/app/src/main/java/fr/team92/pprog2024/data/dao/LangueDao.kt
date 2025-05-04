@@ -1,5 +1,6 @@
 package fr.team92.pprog2024.data.dao
 
+import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -15,7 +16,7 @@ interface LangueDao {
     suspend fun insertLangue(langue: Langue): Long
 
     @Query("SELECT * FROM Langue")
-    suspend fun getAllLangues(): List<Langue>
+    fun getAllLangues(): LiveData<List<Langue>>
 
     @Update
     suspend fun updateLangue(langue: Langue)

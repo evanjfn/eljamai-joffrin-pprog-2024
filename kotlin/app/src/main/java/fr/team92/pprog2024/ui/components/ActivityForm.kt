@@ -6,17 +6,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.team92.pprog2024.data.entities.Activite
-import fr.team92.pprog2024.data.entities.Allergie
-import fr.team92.pprog2024.data.entities.Langue
-import fr.team92.pprog2024.data.entities.ModeTransport
-import fr.team92.pprog2024.data.entities.Regime
 import fr.team92.pprog2024.data.entities.enums.*
 import fr.team92.pprog2024.viewmodel.bdd.*
 
@@ -55,12 +53,20 @@ fun ActivityFormDialog(
     onManageAllergies: () -> Unit,
     onManageRegimes: () -> Unit,
     onManageLangues: () -> Unit,
-    onManageModesTransport: () -> Unit,
-    availableAllergies:   List<Allergie>,
-    availableRegimes:     List<Regime>,
-    availableLangues:     List<Langue>,
-    availableModesTransport: List<ModeTransport>
+    onManageModesTransport: () -> Unit
 ) {
+    val allergieVM: AllergieViewModel= viewModel()
+    val allAllergies by allergieVM.allergies.observeAsState(emptyList())
+
+    val regimeVM: RegimeViewModel = viewModel()
+    val allRegimes by regimeVM.regimes.observeAsState(emptyList())
+
+    val langueVM: LangueViewModel = viewModel()
+    val allLangues by langueVM.langues.observeAsState(emptyList())
+
+    val modeVM: ModeTransportViewModel = viewModel()
+    val allModes by modeVM.modesTransport.observeAsState(emptyList())
+
     // Initialisation des champs et des listes de sélection
     var nom by rememberSaveable { mutableStateOf(activite?.nom ?: "") }
     var prixText by rememberSaveable { mutableStateOf(activite?.prix?.toString() ?: "") }
@@ -301,7 +307,7 @@ fun ActivityFormDialog(
                     }
                 }
 
-                availableAllergies.forEach { allergie ->
+                allAllergies.forEach { allergie ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
                             checked = selectedAllergies.contains(allergie.allergie_id),
@@ -327,7 +333,7 @@ fun ActivityFormDialog(
                     }
                 }
 
-                availableRegimes.forEach { regime ->
+                allRegimes.forEach { regime ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
                             checked = selectedRegimes.contains(regime.regime_id),
@@ -353,7 +359,7 @@ fun ActivityFormDialog(
                     }
                 }
 
-                availableLangues.forEach { langue ->
+                allLangues.forEach { langue ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
                             checked = selectedLangues.contains(langue.langue_id),
@@ -379,7 +385,7 @@ fun ActivityFormDialog(
                     }
                 }
 
-                availableModesTransport.forEach { mode ->
+                allModes.forEach { mode ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
                             checked = selectedModes.contains(mode.mode_transport_id),

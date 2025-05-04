@@ -13,37 +13,23 @@ class LangueViewModel(application: Application) : AndroidViewModel(application) 
 
     private val langueDao = AppDatabase.getInstance(application).langueDao()
 
-    private val _langues = MutableLiveData<List<Langue>>()
-    val langues: LiveData<List<Langue>> get() = _langues
-
-    init {
-        loadLangues()
-    }
-
-    private fun loadLangues() {
-        viewModelScope.launch {
-            _langues.value = langueDao.getAllLangues()
-        }
-    }
+    val langues: LiveData<List<Langue>> = langueDao.getAllLangues()
 
     fun addLangue(langue: Langue) {
         viewModelScope.launch {
             langueDao.insertLangue(langue)
-            loadLangues()
         }
     }
 
     fun updateLangue(langue: Langue) {
         viewModelScope.launch {
             langueDao.updateLangue(langue)
-            loadLangues()
         }
     }
 
     fun deleteLangue(langue: Langue) {
         viewModelScope.launch {
             langueDao.deleteLangue(langue)
-            loadLangues()
         }
     }
 }

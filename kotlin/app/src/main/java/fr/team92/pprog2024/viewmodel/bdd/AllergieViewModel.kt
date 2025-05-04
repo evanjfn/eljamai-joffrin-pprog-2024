@@ -13,37 +13,23 @@ class AllergieViewModel(application: Application) : AndroidViewModel(application
 
     private val allergieDao = AppDatabase.getInstance(application).allergieDao()
 
-    private val _allergies = MutableLiveData<List<Allergie>>()
-    val allergies: LiveData<List<Allergie>> get() = _allergies
-
-    init {
-        loadAllergies()
-    }
-
-    private fun loadAllergies() {
-        viewModelScope.launch {
-            _allergies.value = allergieDao.getAllAllergies()
-        }
-    }
+    val allergies: LiveData<List<Allergie>> = allergieDao.getAllAllergies()
 
     fun addAllergie(allergie: Allergie) {
         viewModelScope.launch {
             allergieDao.insertAllergie(allergie)
-            loadAllergies()
         }
     }
 
     fun updateAllergie(allergie: Allergie) {
         viewModelScope.launch {
             allergieDao.updateAllergie(allergie)
-            loadAllergies()
         }
     }
 
     fun deleteAllergie(allergie: Allergie) {
         viewModelScope.launch {
             allergieDao.deleteAllergie(allergie)
-            loadAllergies()
         }
     }
 }

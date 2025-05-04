@@ -1,5 +1,6 @@
 package fr.team92.pprog2024.data.dao
 
+import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -15,7 +16,7 @@ interface RegimeDao {
     suspend fun insertRegime(regime: Regime): Long
 
     @Query("SELECT * FROM Regime")
-    suspend fun getAllRegimes(): List<Regime>
+    fun getAllRegimes(): LiveData<List<Regime>>
 
     @Update
     suspend fun updateRegime(regime: Regime)

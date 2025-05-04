@@ -12,38 +12,23 @@ import kotlinx.coroutines.launch
 class ModeTransportViewModel(application: Application) : AndroidViewModel(application) {
 
     private val modeTransportDao = AppDatabase.getInstance(application).modeTransportDao()
-
-    private val _modesTransport = MutableLiveData<List<ModeTransport>>()
-    val modesTransport: LiveData<List<ModeTransport>> get() = _modesTransport
-
-    init {
-        loadModesTransport()
-    }
-
-    private fun loadModesTransport() {
-        viewModelScope.launch {
-            _modesTransport.value = modeTransportDao.getAllModeTransports()
-        }
-    }
+    val modesTransport: LiveData<List<ModeTransport>> = modeTransportDao.getAllModeTransports()
 
     fun addModeTransport(mode: ModeTransport) {
         viewModelScope.launch {
             modeTransportDao.insertModeTransport(mode)
-            loadModesTransport()
         }
     }
 
     fun updateModeTransport(mode: ModeTransport) {
         viewModelScope.launch {
             modeTransportDao.updateModeTransport(mode)
-            loadModesTransport()
         }
     }
 
     fun deleteModeTransport(mode: ModeTransport) {
         viewModelScope.launch {
             modeTransportDao.deleteModeTransport(mode)
-            loadModesTransport()
         }
     }
 }

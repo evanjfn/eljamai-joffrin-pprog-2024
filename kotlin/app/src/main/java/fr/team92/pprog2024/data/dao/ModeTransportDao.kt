@@ -1,5 +1,6 @@
 package fr.team92.pprog2024.data.dao
 
+import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -15,7 +16,7 @@ interface ModeTransportDao {
     suspend fun insertModeTransport(modeTransport: ModeTransport): Long
 
     @Query("SELECT * FROM ModeTransport")
-    suspend fun getAllModeTransports(): List<ModeTransport>
+    fun getAllModeTransports(): LiveData<List<ModeTransport>>
 
     @Update
     suspend fun updateModeTransport(modeTransport: ModeTransport)

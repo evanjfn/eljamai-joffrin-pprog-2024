@@ -1,5 +1,6 @@
 package fr.team92.pprog2024.data.dao
 
+import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -15,7 +16,7 @@ interface AllergieDao {
     suspend fun insertAllergie(allergie: Allergie): Long
 
     @Query("SELECT * FROM Allergie")
-    suspend fun getAllAllergies(): List<Allergie>
+    fun getAllAllergies(): LiveData<List<Allergie>>
 
     @Update
     suspend fun updateAllergie(allergie: Allergie)

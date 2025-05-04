@@ -12,38 +12,23 @@ import kotlinx.coroutines.launch
 class RegimeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val regimeDao = AppDatabase.getInstance(application).regimeDao()
-
-    private val _regimes = MutableLiveData<List<Regime>>()
-    val regimes: LiveData<List<Regime>> get() = _regimes
-
-    init {
-        loadRegimes()
-    }
-
-    private fun loadRegimes() {
-        viewModelScope.launch {
-            _regimes.value = regimeDao.getAllRegimes()
-        }
-    }
+    val regimes: LiveData<List<Regime>> = regimeDao.getAllRegimes()
 
     fun addRegime(regime: Regime) {
         viewModelScope.launch {
             regimeDao.insertRegime(regime)
-            loadRegimes()
         }
     }
 
     fun updateRegime(regime: Regime) {
         viewModelScope.launch {
             regimeDao.updateRegime(regime)
-            loadRegimes()
         }
     }
 
     fun deleteRegime(regime: Regime) {
         viewModelScope.launch {
             regimeDao.deleteRegime(regime)
-            loadRegimes()
         }
     }
 }

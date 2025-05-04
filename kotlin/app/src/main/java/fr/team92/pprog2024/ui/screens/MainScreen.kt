@@ -54,7 +54,14 @@ fun MainScreen(messages: MutableList<String>) {
                     onNavigateToModeTransportManagement = { navController.navigate(Screen.ModesTransport.route) }
                 )
             }
-            composable(Screen.Activities.route) { ActivitiesScreen() }
+            composable(Screen.Activities.route) {
+                ActivitiesScreen(
+                    onNavigateToRegimeManagement = { navController.navigate(Screen.Regimes.route) },
+                    onNavigateToAllergieManagement = { navController.navigate(Screen.Allergies.route) },
+                    onNavigateToLangueManagement = { navController.navigate(Screen.Langues.route) },
+                    onNavigateToModeTransportManagement = { navController.navigate(Screen.ModesTransport.route) }
+                )
+            }
 
             // Écrans non affichés mais accessibles par navigation
             composable(Screen.Allergies.route) { AllergieManagementScreen() }
