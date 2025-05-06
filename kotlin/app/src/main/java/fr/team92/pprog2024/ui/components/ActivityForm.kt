@@ -173,6 +173,7 @@ fun ActivityFormDialog(
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expandedIntensite) },
                         modifier = Modifier
                             .fillMaxWidth()
+                            .menuAnchor()
                     )
                     ExposedDropdownMenu(
                         expanded = expandedIntensite,
@@ -204,6 +205,7 @@ fun ActivityFormDialog(
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expandedLieu) },
                         modifier = Modifier
                             .fillMaxWidth()
+                            .menuAnchor()
                     )
                     ExposedDropdownMenu(
                         expanded = expandedLieu,
@@ -235,6 +237,7 @@ fun ActivityFormDialog(
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expandedEnergie) },
                         modifier = Modifier
                             .fillMaxWidth()
+                            .menuAnchor()
                     )
                     ExposedDropdownMenu(
                         expanded = expandedEnergie,
