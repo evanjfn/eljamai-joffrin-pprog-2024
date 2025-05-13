@@ -26,4 +26,11 @@ class ParticipantAllergiesViewModel(application: Application) : AndroidViewModel
             loadAllergies(allergy.participant_id)
         }
     }
+
+    fun clearAllergies(pid: Int) {
+        viewModelScope.launch {
+            dao.deleteAllergiesForParticipant(pid)
+            loadAllergies(pid)
+        }
+    }
 }

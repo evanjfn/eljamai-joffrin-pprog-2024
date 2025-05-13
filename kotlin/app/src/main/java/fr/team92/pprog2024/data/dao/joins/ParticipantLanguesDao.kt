@@ -14,4 +14,7 @@ interface ParticipantLanguesDao {
 
     @Query("SELECT * FROM ParticipantLangues WHERE participant_id = :participantId")
     suspend fun getLanguesForParticipant(participantId: Int): List<ParticipantLangues>
+
+    @Query("DELETE FROM ParticipantLangues WHERE participant_id = :pid")
+    suspend fun deleteAllForParticipant(pid: Int)
 }

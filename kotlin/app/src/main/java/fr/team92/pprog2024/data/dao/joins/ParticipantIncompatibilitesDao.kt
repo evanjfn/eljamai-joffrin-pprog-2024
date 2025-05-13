@@ -15,4 +15,7 @@ interface ParticipantIncompatibilitesDao {
     // Récupère les incompatibilités pour un participant (en tant que p1)
     @Query("SELECT * FROM ParticipantIncompatibilites WHERE p1_id = :participantId")
     suspend fun getIncompatibilitesForParticipant(participantId: Int): List<ParticipantIncompatibilites>
+
+    @Query("DELETE FROM ParticipantIncompatibilites WHERE p1_id = :pid")
+    suspend fun clearIncompatibilites(pid: Int)
 }

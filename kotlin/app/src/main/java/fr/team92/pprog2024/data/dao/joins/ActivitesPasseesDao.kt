@@ -14,4 +14,7 @@ interface ActivitesPasseesDao {
 
     @Query("SELECT * FROM ActivitesPassees WHERE participant_id = :participantId")
     suspend fun getActivitesPasseesForParticipant(participantId: Int): List<ActivitesPassees>
+
+    @Query("DELETE FROM ActivitesPassees WHERE participant_id = :pid")
+    suspend fun deleteAllActivitesPasseesForParticipant(pid: Int)
 }

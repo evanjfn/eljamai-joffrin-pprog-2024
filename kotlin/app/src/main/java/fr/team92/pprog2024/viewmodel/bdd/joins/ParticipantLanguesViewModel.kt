@@ -26,4 +26,11 @@ class ParticipantLanguesViewModel(application: Application) : AndroidViewModel(a
             loadLangues(item.participant_id)
         }
     }
+
+    fun clearLangues(pid: Int) {
+        viewModelScope.launch {
+            dao.deleteAllForParticipant(pid)
+            loadLangues(pid)
+        }
+    }
 }

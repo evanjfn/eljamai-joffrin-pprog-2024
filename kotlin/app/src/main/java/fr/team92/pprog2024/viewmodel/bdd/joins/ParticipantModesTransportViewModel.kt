@@ -26,4 +26,11 @@ class ParticipantModesTransportViewModel(application: Application) : AndroidView
             loadModesTransport(item.participant_id)
         }
     }
+
+    fun clearModesTransport(pid: Int) {
+        viewModelScope.launch {
+            dao.deleteAllForParticipant(pid)
+            loadModesTransport(pid)
+        }
+    }
 }

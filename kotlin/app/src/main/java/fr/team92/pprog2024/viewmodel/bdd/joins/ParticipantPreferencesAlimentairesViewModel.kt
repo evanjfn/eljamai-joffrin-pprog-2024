@@ -26,4 +26,11 @@ class ParticipantPreferencesAlimentairesViewModel(application: Application) : An
             loadPreferencesAlimentaires(item.participant_id)
         }
     }
+
+    fun clearPreferencesAlimentaires(pid: Int) {
+        viewModelScope.launch {
+            dao.deleteAllPreferencesAlimentairesForParticipant(pid)
+            loadPreferencesAlimentaires(pid)
+        }
+    }
 }

@@ -26,4 +26,11 @@ class ActivitesPasseesViewModel(application: Application) : AndroidViewModel(app
             loadActivitesPassees(item.participant_id)
         }
     }
+
+    fun clearActivitesPassees(pid: Int) {
+        viewModelScope.launch {
+            dao.deleteAllActivitesPasseesForParticipant(pid)
+            loadActivitesPassees(pid)
+        }
+    }
 }

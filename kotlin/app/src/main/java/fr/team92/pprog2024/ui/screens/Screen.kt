@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 
@@ -21,4 +22,6 @@ sealed class Screen(val route: String, val label: String, val icon: @Composable 
     data object Langues : Screen("langues", "Langues", { Icon(Icons.Filled.Edit, contentDescription = "Langues") })
     data object ModesTransport : Screen("modes_transport", "Modes de transport", { Icon(Icons.Filled.Edit, contentDescription = "Modes de transport") })
     data object Activities : Screen("activities", "Activités", { Icon(Icons.Filled.DateRange, contentDescription = "Activités") })
+    data object Recommendation : Screen("recommendation", "Recommandé", { Icon(Icons.Filled.Star, contentDescription = "Recommandé") }
+    )
 }

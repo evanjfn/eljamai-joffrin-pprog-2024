@@ -18,7 +18,7 @@ import androidx.navigation.compose.rememberNavController
 fun MainScreen(messages: MutableList<String>) {
     val navController = rememberNavController()
     // Seuls les trois onglets principaux dans la barre de navigation
-    val bottomScreens = listOf(Screen.Console, Screen.Participants, Screen.Activities)
+    val bottomScreens = listOf(Screen.Console, Screen.Participants, Screen.Activities, Screen.Recommendation)
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -62,6 +62,7 @@ fun MainScreen(messages: MutableList<String>) {
                     onNavigateToModeTransportManagement = { navController.navigate(Screen.ModesTransport.route) }
                 )
             }
+            composable(Screen.Recommendation.route) {RecommendationScreen()}
 
             // Écrans non affichés mais accessibles par navigation
             composable(Screen.Allergies.route) { AllergieManagementScreen() }

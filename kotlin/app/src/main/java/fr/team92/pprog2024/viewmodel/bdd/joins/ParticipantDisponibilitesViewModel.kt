@@ -26,4 +26,11 @@ class ParticipantDisponibilitesViewModel(application: Application) : AndroidView
             loadDisponibilites(disponibilite.participant_id)
         }
     }
+
+    fun clearDisponibilites(participantId: Int) {
+        viewModelScope.launch {
+            dao.clearDisponibilitesForParticipant(participantId)
+            loadDisponibilites(participantId)
+        }
+    }
 }

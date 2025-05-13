@@ -26,4 +26,12 @@ class ParticipantIncompatibilitesViewModel(application: Application) : AndroidVi
             loadIncompatibilites(incompatibilite.p1_id)
         }
     }
+
+    fun clearIncompatibilites(pid: Int) {
+        viewModelScope.launch {
+            dao.clearIncompatibilites(pid)
+            loadIncompatibilites(pid)
+        }
+
+    }
 }
