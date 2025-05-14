@@ -6,8 +6,6 @@
 :- use_module(library(apply)). % Pour la gestion des prédicats
 :- use_module(library(lists)). % Pour la gestion des listes
 
-:- consult('../../activideas.pl').
-
 % On définit le port d'écoute du serveur
 port(60001).
 
@@ -18,6 +16,7 @@ port(60001).
 start_server :-
     port(Port), % On récupère le port
     tcp_socket(Socket), % On crée le socket
+    tcp_setopt(Socket, reuseaddr), % On le configure pour réutiliser l'adresse
     tcp_bind(Socket, Port), % On le lie au port
     tcp_listen(Socket, 5), % On écoute les connexions
     format('Serveur ActivIdeas démarré sur port ~w~n', [Port]),
@@ -88,9 +87,12 @@ dispatch(add_activities(List), Session, In, Out) :-
 
 % demande la meilleure activité pour une personne
 dispatch(best_person(Perso,Act,Score), Session, In, Out) :-
+    format(user_error, "  → meilleure_activite_personne(~w) → ", [Perso]),
     ( Session:meilleure_activite_personne(Perso,Act,Score) ->
+        format(user_error, "OK: ~w (score=~w)~n", [Act,Score]),
         format(Out,'~w (score=~w)~n',[Act,Score])
-    ; write(Out,'aucune'), nl(Out)
+    ; format(user_error,"FAILED~n",[]),
+    write(Out,'aucune'), nl(Out)
     ), flush_output(Out),
     client_loop(Session, In, Out).
 
@@ -122,5 +124,7 @@ abolish_session(Session) :-
 
 % Création du module
 create_module(Session) :-
+    % compile activideas.pl DANS le module Session
+    load_files('../../activideas.pl', [ module(Session)]),
     create_prolog_flag(Session:unknown, error, [type(atom)]),
     assertz((Session:dummy :- true)). 
