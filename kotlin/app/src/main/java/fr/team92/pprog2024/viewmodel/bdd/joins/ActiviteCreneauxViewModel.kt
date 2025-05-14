@@ -12,6 +12,8 @@ import kotlinx.coroutines.launch
 class ActiviteCreneauxViewModel(application: Application) : AndroidViewModel(application) {
     private val dao = AppDatabase.getInstance(application).activiteCreneauxDao()
 
+    suspend fun fetch(aid: Int): List<ActiviteCreneaux> = dao.getByActivite(aid)
+
     private val _creneaux = MutableLiveData<List<ActiviteCreneaux>>()
     val creneaux: LiveData<List<ActiviteCreneaux>> get() = _creneaux
 

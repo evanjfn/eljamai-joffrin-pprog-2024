@@ -14,6 +14,9 @@ class ParticipantPreferencesViewModel(application: Application) : AndroidViewMod
     private val _preferences = MutableLiveData<List<ParticipantPreferences>>()
     val preferences: LiveData<List<ParticipantPreferences>> get() = _preferences
 
+    suspend fun fetch(pid: Int): List<ParticipantPreferences> = dao.getByParticipant(pid)
+
+
     fun loadPreferences(participantId: Int) {
         viewModelScope.launch {
             _preferences.value = dao.getPreferencesForParticipant(participantId)

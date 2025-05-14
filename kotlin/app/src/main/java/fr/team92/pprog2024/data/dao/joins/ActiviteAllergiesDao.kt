@@ -17,4 +17,7 @@ interface ActiviteAllergiesDao {
 
     @Query("DELETE FROM ActiviteAllergies WHERE activite_id = :activiteId")
     suspend fun clearAllergies(activiteId: Int)
+
+    @Query("SELECT * FROM ActiviteAllergies WHERE activite_id = :aid")
+    suspend fun getByActivite(aid: Int): List<ActiviteAllergies>
 }

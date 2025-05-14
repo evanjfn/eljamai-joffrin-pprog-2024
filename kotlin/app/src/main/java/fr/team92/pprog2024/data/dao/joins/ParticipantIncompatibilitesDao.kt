@@ -18,4 +18,7 @@ interface ParticipantIncompatibilitesDao {
 
     @Query("DELETE FROM ParticipantIncompatibilites WHERE p1_id = :pid")
     suspend fun clearIncompatibilites(pid: Int)
+
+    @Query("SELECT * FROM ParticipantIncompatibilites WHERE p1_id = :pid")
+    suspend fun getByParticipant(pid: Int): List<ParticipantIncompatibilites>
 }

@@ -2,6 +2,7 @@ package fr.team92.pprog2024.data.entities.joins
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Index
 import fr.team92.pprog2024.data.entities.Participant
 
 @Entity(
@@ -20,6 +21,10 @@ import fr.team92.pprog2024.data.entities.Participant
             childColumns = ["p2_id"],
             onDelete = ForeignKey.CASCADE
         )
+    ],
+    indices = [
+        Index(value = ["p1_id"]),
+        Index(value = ["p2_id"])
     ]
 )
 data class ParticipantIncompatibilites(

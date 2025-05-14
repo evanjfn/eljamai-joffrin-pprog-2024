@@ -15,6 +15,8 @@ class ActiviteModesTransportViewModel(application: Application) : AndroidViewMod
     private val _modesTransport = MutableLiveData<List<ActiviteModesTransport>>()
     val modesTransport: LiveData<List<ActiviteModesTransport>> get() = _modesTransport
 
+    suspend fun fetch(aid: Int): List<ActiviteModesTransport> = dao.getByActivite(aid)
+
     fun loadModesTransport(activiteId: Int) {
         viewModelScope.launch {
             _modesTransport.value = dao.getModesTransportForActivite(activiteId)

@@ -17,4 +17,7 @@ interface ActiviteModesTransportDao {
 
     @Query("DELETE FROM ActiviteModesTransport WHERE activite_id = :activiteId")
     suspend fun clearModesTransport(activiteId: Int)
+
+    @Query("SELECT * FROM ActiviteModesTransport WHERE activite_id = :aid")
+    suspend fun getByActivite(aid: Int): List<ActiviteModesTransport>
 }

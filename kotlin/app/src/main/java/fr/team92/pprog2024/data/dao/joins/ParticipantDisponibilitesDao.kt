@@ -17,4 +17,7 @@ interface ParticipantDisponibilitesDao {
 
     @Query("DELETE FROM ParticipantDisponibilites WHERE participant_id = :participantId")
     suspend fun clearDisponibilitesForParticipant(participantId: Int)
+
+    @Query("SELECT * FROM ParticipantDisponibilites WHERE participant_id = :pid")
+    suspend fun getByParticipant(pid: Int): List<ParticipantDisponibilites>
 }

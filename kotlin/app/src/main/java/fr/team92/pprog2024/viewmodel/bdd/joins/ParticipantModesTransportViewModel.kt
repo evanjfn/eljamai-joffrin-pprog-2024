@@ -14,6 +14,8 @@ class ParticipantModesTransportViewModel(application: Application) : AndroidView
     private val _modesTransport = MutableLiveData<List<ParticipantModesTransport>>()
     val modesTransport: LiveData<List<ParticipantModesTransport>> get() = _modesTransport
 
+    suspend fun fetch(pid: Int): List<ParticipantModesTransport> = dao.getByParticipant(pid)
+
     fun loadModesTransport(participantId: Int) {
         viewModelScope.launch {
             _modesTransport.value = dao.getModesTransportForParticipant(participantId)

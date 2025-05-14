@@ -15,6 +15,8 @@ class ActiviteRegimesViewModel(application: Application) : AndroidViewModel(appl
     private val _regimes = MutableLiveData<List<ActiviteRegimes>>()
     val regimes: LiveData<List<ActiviteRegimes>> get() = _regimes
 
+    suspend fun fetch(aid: Int): List<ActiviteRegimes> = dao.getByActivite(aid)
+
     fun loadRegimes(activiteId: Int) {
         viewModelScope.launch {
             _regimes.value = dao.getRegimesForActivite(activiteId)

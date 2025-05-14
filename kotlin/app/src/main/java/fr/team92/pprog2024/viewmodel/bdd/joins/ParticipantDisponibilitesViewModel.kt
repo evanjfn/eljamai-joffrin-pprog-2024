@@ -14,6 +14,8 @@ class ParticipantDisponibilitesViewModel(application: Application) : AndroidView
     private val _disponibilites = MutableLiveData<List<ParticipantDisponibilites>>()
     val disponibilites: LiveData<List<ParticipantDisponibilites>> get() = _disponibilites
 
+    suspend fun fetch(pid: Int): List<ParticipantDisponibilites> = dao.getByParticipant(pid)
+
     fun loadDisponibilites(participantId: Int) {
         viewModelScope.launch {
             _disponibilites.value = dao.getDisponibilitesForParticipant(participantId)

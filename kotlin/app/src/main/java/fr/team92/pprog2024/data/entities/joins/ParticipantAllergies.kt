@@ -2,6 +2,7 @@ package fr.team92.pprog2024.data.entities.joins
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Index
 import fr.team92.pprog2024.data.entities.Allergie
 import fr.team92.pprog2024.data.entities.Participant
 
@@ -21,6 +22,10 @@ import fr.team92.pprog2024.data.entities.Participant
             childColumns = ["allergie_id"],
             onDelete = ForeignKey.CASCADE
         )
+    ],
+    indices = [
+        Index("participant_id"),
+        Index("allergie_id")
     ]
 )
 data class ParticipantAllergies(

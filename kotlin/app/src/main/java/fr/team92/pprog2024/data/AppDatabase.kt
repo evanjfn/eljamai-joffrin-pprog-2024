@@ -36,7 +36,7 @@ import fr.team92.pprog2024.data.dao.joins.*
         ActiviteModesTransport::class,
         ActiviteLangues::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

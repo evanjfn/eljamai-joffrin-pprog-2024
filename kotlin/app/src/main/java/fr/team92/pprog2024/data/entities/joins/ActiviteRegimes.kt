@@ -2,6 +2,7 @@ package fr.team92.pprog2024.data.entities.joins
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Index
 import fr.team92.pprog2024.data.entities.Activite
 import fr.team92.pprog2024.data.entities.Regime
 
@@ -21,6 +22,10 @@ import fr.team92.pprog2024.data.entities.Regime
             childColumns = ["regime_id"],
             onDelete = ForeignKey.CASCADE
         )
+    ],
+    indices = [
+        Index("activite_id"),
+        Index("regime_id")
     ]
 )
 data class ActiviteRegimes(

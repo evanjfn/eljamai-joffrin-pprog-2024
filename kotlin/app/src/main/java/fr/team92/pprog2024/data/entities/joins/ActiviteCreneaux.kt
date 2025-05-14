@@ -2,6 +2,7 @@ package fr.team92.pprog2024.data.entities.joins
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Index
 import fr.team92.pprog2024.data.entities.Activite
 import fr.team92.pprog2024.data.entities.enums.JourSemaine
 
@@ -15,6 +16,10 @@ import fr.team92.pprog2024.data.entities.enums.JourSemaine
             childColumns = ["activite_id"],
             onDelete = ForeignKey.CASCADE
         )
+    ],
+    indices = [
+        Index("activite_id"),
+        Index("jour")
     ]
 )
 data class ActiviteCreneaux(

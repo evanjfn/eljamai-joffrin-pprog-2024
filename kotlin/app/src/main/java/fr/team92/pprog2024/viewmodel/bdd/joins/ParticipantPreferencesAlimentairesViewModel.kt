@@ -14,6 +14,8 @@ class ParticipantPreferencesAlimentairesViewModel(application: Application) : An
     private val _preferencesAlimentaires = MutableLiveData<List<ParticipantPreferencesAlimentaires>>()
     val preferencesAlimentaires: LiveData<List<ParticipantPreferencesAlimentaires>> get() = _preferencesAlimentaires
 
+    suspend fun fetch(pid: Int): List<ParticipantPreferencesAlimentaires> = dao.getByParticipant(pid)
+
     fun loadPreferencesAlimentaires(participantId: Int) {
         viewModelScope.launch {
             _preferencesAlimentaires.value = dao.getPreferencesAlimentairesForParticipant(participantId)

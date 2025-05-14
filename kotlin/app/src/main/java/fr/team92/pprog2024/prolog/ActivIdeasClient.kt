@@ -17,7 +17,7 @@ class ActivIdeasClient private constructor(
     private val reader: BufferedReader
 ) {
     companion object {
-        private const val HOST = "dev.intra.team92.fr"
+        private const val HOST = "10.0.2.2"
         private const val PORT = 60001
 
         /** Se connecte au serveur et lit la ligne de bienvenue. */
@@ -67,14 +67,15 @@ class ActivIdeasClient private constructor(
 
         // Lecture de la réponse
         val line = reader.readLine() ?: return@withContext null
-        // On retourne null si aucune activité n'est trouvée
-        if (line.startsWith("aucune")) return@withContext null
+        // On retourne aucune activité si la réponse est "aucune"
+        if (line.startsWith("aucune")) "aucune" to -1
         // Sinon on parse la ligne
         val (actPart, scorePart) = line.split("""\s*\(score=""".toRegex(), limit=2)
         val activity = actPart.trim()
         val score    = scorePart.removeSuffix(")").toInt()
         activity to score
     }
+
 
     fun close() {
         socket.close()

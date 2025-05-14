@@ -14,6 +14,8 @@ class ParticipantAllergiesViewModel(application: Application) : AndroidViewModel
     private val _allergies = MutableLiveData<List<ParticipantAllergies>>()
     val allergies: LiveData<List<ParticipantAllergies>> get() = _allergies
 
+    suspend fun fetch(pid: Int): List<ParticipantAllergies> = dao.getByParticipant(pid)
+
     fun loadAllergies(participantId: Int) {
         viewModelScope.launch {
             _allergies.value = dao.getAllergiesForParticipant(participantId)

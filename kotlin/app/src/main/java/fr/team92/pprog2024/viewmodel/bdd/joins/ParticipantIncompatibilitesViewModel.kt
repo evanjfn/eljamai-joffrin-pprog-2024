@@ -14,6 +14,8 @@ class ParticipantIncompatibilitesViewModel(application: Application) : AndroidVi
     private val _incompatibilites = MutableLiveData<List<ParticipantIncompatibilites>>()
     val incompatibilites: LiveData<List<ParticipantIncompatibilites>> get() = _incompatibilites
 
+    suspend fun fetch(pid: Int): List<ParticipantIncompatibilites> = dao.getByParticipant(pid)
+
     fun loadIncompatibilites(participantId: Int) {
         viewModelScope.launch {
             _incompatibilites.value = dao.getIncompatibilitesForParticipant(participantId)

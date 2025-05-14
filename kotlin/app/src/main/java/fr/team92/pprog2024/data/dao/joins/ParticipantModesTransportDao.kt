@@ -1,4 +1,4 @@
-package fr.team92.pprog2024.data.dao
+package fr.team92.pprog2024.data.dao.joins
 
 import androidx.room.Dao
 import androidx.room.Insert
@@ -17,4 +17,7 @@ interface ParticipantModesTransportDao {
 
     @Query("DELETE FROM ParticipantModesTransport WHERE participant_id = :pid")
     suspend fun deleteAllForParticipant(pid: Int)
+
+    @Query("SELECT * FROM ParticipantModesTransport WHERE participant_id = :pid")
+    suspend fun getByParticipant(pid: Int): List<ParticipantModesTransport>
 }

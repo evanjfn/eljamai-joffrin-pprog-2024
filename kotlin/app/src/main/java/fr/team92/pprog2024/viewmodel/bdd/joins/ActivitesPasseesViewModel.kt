@@ -14,6 +14,8 @@ class ActivitesPasseesViewModel(application: Application) : AndroidViewModel(app
     private val _activitesPassees = MutableLiveData<List<ActivitesPassees>>()
     val activitesPassees: LiveData<List<ActivitesPassees>> get() = _activitesPassees
 
+    suspend fun fetch(pid: Int): List<ActivitesPassees> = dao.getByParticipant(pid)
+
     fun loadActivitesPassees(participantId: Int) {
         viewModelScope.launch {
             _activitesPassees.value = dao.getActivitesPasseesForParticipant(participantId)

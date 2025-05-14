@@ -12,6 +12,8 @@ import kotlinx.coroutines.launch
 class ActiviteAllergiesViewModel(application: Application) : AndroidViewModel(application) {
     private val dao = AppDatabase.getInstance(application).activiteAllergiesDao()
 
+    suspend fun fetch(aid: Int): List<ActiviteAllergies> = dao.getByActivite(aid)
+
     private val _allergies = MutableLiveData<List<ActiviteAllergies>>()
     val allergies: LiveData<List<ActiviteAllergies>> get() = _allergies
 

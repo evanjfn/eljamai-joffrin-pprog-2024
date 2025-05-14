@@ -17,4 +17,7 @@ interface ParticipantPreferencesAlimentairesDao {
 
     @Query("DELETE FROM ParticipantPreferencesAlimentaires WHERE participant_id = :pid")
     suspend fun deleteAllPreferencesAlimentairesForParticipant(pid: Int)
+
+    @Query("SELECT * FROM ParticipantPreferencesAlimentaires WHERE participant_id = :pid")
+    suspend fun getByParticipant(pid: Int): List<ParticipantPreferencesAlimentaires>
 }

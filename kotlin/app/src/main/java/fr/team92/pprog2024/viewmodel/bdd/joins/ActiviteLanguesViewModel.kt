@@ -15,6 +15,8 @@ class ActiviteLanguesViewModel(application: Application) : AndroidViewModel(appl
     private val _langues = MutableLiveData<List<ActiviteLangues>>()
     val langues: LiveData<List<ActiviteLangues>> get() = _langues
 
+    suspend fun fetch(aid: Int): List<ActiviteLangues> = dao.getByActivite(aid)
+
     fun loadLangues(activiteId: Int) {
         viewModelScope.launch {
             _langues.value = dao.getLanguesForActivite(activiteId)
