@@ -16,6 +16,7 @@ import fr.team92.pprog2024.data.dao.joins.*
  */
 @Database(
     entities = [
+        PendingOp::class,
         Participant::class,
         Regime::class,
         Allergie::class,
@@ -36,7 +37,7 @@ import fr.team92.pprog2024.data.dao.joins.*
         ActiviteModesTransport::class,
         ActiviteLangues::class
     ],
-    version = 2,
+    version = 4,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -60,6 +61,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun activiteRegimesDao(): ActiviteRegimesDao
     abstract fun activiteModesTransportDao(): ActiviteModesTransportDao
     abstract fun activiteLanguesDao(): ActiviteLanguesDao
+    abstract fun pendingOpDao(): PendingOpDao
 
     companion object {
         @Volatile

@@ -101,7 +101,7 @@ fun RegimeManagementScreen(
                 Button(onClick = {
                     if (regimeName.isNotBlank()) {
                         if (editingRegime == null) {
-                            viewModel.addRegime(Regime(nom = regimeName))
+                            viewModel.addRegime(regimeName)
                         } else {
                             viewModel.updateRegime(editingRegime!!.copy(nom = regimeName))
                         }

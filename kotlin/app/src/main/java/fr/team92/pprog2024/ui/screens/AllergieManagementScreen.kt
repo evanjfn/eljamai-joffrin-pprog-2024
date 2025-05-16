@@ -101,7 +101,7 @@ fun AllergieManagementScreen(
                 Button(onClick = {
                     if (allergieName.isNotBlank()) {
                         if (editingAllergie == null) {
-                            viewModel.addAllergie(Allergie(nom = allergieName))
+                            viewModel.addAllergie(allergieName)
                         } else {
                             viewModel.updateAllergie(editingAllergie!!.copy(nom = allergieName))
                         }

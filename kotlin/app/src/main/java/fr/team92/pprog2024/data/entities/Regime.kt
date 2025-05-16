@@ -5,7 +5,7 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "Regime")
 data class Regime(
-    @PrimaryKey(autoGenerate = true)
+    @PrimaryKey
     val regime_id: Int = 0,
     val nom: String
 )
