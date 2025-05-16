@@ -3,7 +3,8 @@
 
 ### Lancement et exécution du projet
 
-- Importer le dossier "kotlin" dans Android Studio.
+- Disposer d'une connexion internet
+- Dans Android Studio, importer le fichier ```build.gradle.kts``` situé le dossier ```kotlin```.
 - Lancer l'émulateur.
 
 Note : pour charger des fichiers dans la console, effectuer un glisser-déposer d'un fichier Prolog de son choix (comme *activideas.pl* à la racine de notre projet), dans l'émulateur, et cliquer sur "Importer un fichier".
@@ -45,15 +46,15 @@ Comment ? En **Kotlin** pour programmer l'application et son interface, avec **P
 Notre application **ActivIdeas** se distingue par :
 - Son approche collaborative basée sur des outils logiques connus (**Prolog**) pour résoudre des contraintes complexes en fonction des préférences de chacun.
 - La possibilité de prioriser différents critères pour s'adapter à chaque groupe.
-- L'autonomie et l'indépendance des fonctionnalités et de l'application, conçues pour ne dépendre d'aucune API si ce n'est les API d'Android pour la partie graphique et l'interface de l'application.
+- L'autonomie et l'indépendance des fonctionnalités et de l'application, conçues pour ne dépendre d'aucune API si ce n'est les API d'Android pour la partie graphique et l'interface de l'application, et les nôtres pour les appels réseau.
 
 ### ❓ Pourquoi ce n'est pas qu'un collage d'API ?
 
-L'application est conçue pour fonctionner en grande partie sans dépendance à des API externes (hormis API Android & graphiques).
-- La modélisation originale et le moteur de contraintes basé sur Prolog que nous intégrerons directement dans Kotlin nous permet en effet de ne pas dépendre d'autres bibliothèques ou services.
+L'application est conçue pour fonctionner en grande partie sans dépendance à des API externes (hormis API Android, graphiques & développées par nous-mêmes).
+- La modélisation originale et le moteur de contraintes basé sur Prolog que nous intégrerons dans Kotlin sous le modèle du client-serveur (notre application = le client, le serveur = notre serveur pour y gérer les fonctions Prolog) nous permet en effet de ne pas dépendre d'autres bibliothèques ou services.
 - La modélisation des contraintes de groupe sont conçues par notre binôme, et les algorithmes de priorisation des résultats sont personnalisés pour notre application.
 - Les appels réseaux à la base de données servent uniquement à synchroniser les données entre utilisateurs et à stocker les données sur un serveur distant que nous hébergerons.
-- Le serveur basé sur Unix sera géré et configuré par nos soins afin de permettre la mise en place d'une base de données PostgreSQL. Le schéma de données sera également de notre fait.
+- Le serveur basé sur Unix sera géré et configuré par nos soins afin de permettre la mise en place d'une base de données PostgreSQL. Le schéma de données sera également de notre fait. Nous y installerons également SWI-Prolog pour implémenter notre code serveur Prolog qui calcule nos contraintes.
 
 ### 📅 Calendrier / jalons :
 
