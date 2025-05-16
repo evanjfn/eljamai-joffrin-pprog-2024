@@ -5,7 +5,6 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "Allergie")
 data class Allergie(
-    @PrimaryKey(autoGenerate = true)
-    val allergie_id: Int = 0,
+    @PrimaryKey val allergie_id: Int = 0,
     val nom: String
 )

@@ -101,7 +101,7 @@ fun ModeTransportManagementScreen(
                 Button(onClick = {
                     if (modeName.isNotBlank()) {
                         if (editingMode == null) {
-                            viewModel.addModeTransport(ModeTransport(nom = modeName))
+                            viewModel.addModeTransport(modeName)
                         } else {
                             viewModel.updateModeTransport(editingMode!!.copy(nom = modeName))
                         }

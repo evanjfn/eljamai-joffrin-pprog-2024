@@ -68,7 +68,7 @@ class ActivIdeasClient private constructor(
         // Lecture de la réponse
         val line = reader.readLine() ?: return@withContext null
         // On retourne aucune activité si la réponse est "aucune"
-        if (line.startsWith("aucune")) "aucune" to -1
+        if (line.startsWith("aucune")) return@withContext "aucune" to -1
         // Sinon on parse la ligne
         val (actPart, scorePart) = line.split("""\s*\(score=""".toRegex(), limit=2)
         val activity = actPart.trim()

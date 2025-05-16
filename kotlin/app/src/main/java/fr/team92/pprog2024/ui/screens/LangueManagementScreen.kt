@@ -101,7 +101,7 @@ fun LangueManagementScreen(
                 Button(onClick = {
                     if (langueName.isNotBlank()) {
                         if (editingLangue == null) {
-                            viewModel.addLangue(Langue(nom = langueName))
+                            viewModel.addLangue(langueName)
                         } else {
                             viewModel.updateLangue(editingLangue!!.copy(nom = langueName))
                         }

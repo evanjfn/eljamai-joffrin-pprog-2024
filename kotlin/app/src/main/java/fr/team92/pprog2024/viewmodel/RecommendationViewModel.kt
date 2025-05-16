@@ -7,6 +7,10 @@ import fr.team92.pprog2024.prolog.ActivIdeasService
 import fr.team92.pprog2024.prolog.toPrologTerm
 import fr.team92.pprog2024.viewmodel.bdd.ParticipantViewModel
 import fr.team92.pprog2024.viewmodel.bdd.ActiviteViewModel
+import fr.team92.pprog2024.viewmodel.bdd.AllergieViewModel
+import fr.team92.pprog2024.viewmodel.bdd.LangueViewModel
+import fr.team92.pprog2024.viewmodel.bdd.ModeTransportViewModel
+import fr.team92.pprog2024.viewmodel.bdd.RegimeViewModel
 import fr.team92.pprog2024.viewmodel.bdd.joins.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,6 +36,11 @@ class RecommendationViewModel(application: Application) : AndroidViewModel(appli
     private val modeActVM  = ActiviteModesTransportViewModel(application)
     private val langueActVM= ActiviteLanguesViewModel(application)
 
+    private val regimeVM = RegimeViewModel(application)
+    private val allergieVM = AllergieViewModel(application)
+    private val langueVM = LangueViewModel(application)
+    private val modeVM = ModeTransportViewModel(application)
+
     private val _participants = MediatorLiveData<List<Participant>>().apply {
         addSource(participantVM.participants) { value = it }
     }
@@ -45,16 +54,21 @@ class RecommendationViewModel(application: Application) : AndroidViewModel(appli
             // On reset la session Prolog avant de faire quoi que ce soit
             ActivIdeasService.resetSession()
 
+            val regimeMap = regimeVM.regimes.value.orEmpty().associate { it.regime_id to it.nom}
+            val allergieMap = allergieVM.allergies.value.orEmpty().associate { it.allergie_id to it.nom }
+            val langueMap = langueVM.langues.value.orEmpty().associate { it.langue_id to it.nom }
+            val modeMap = modeVM.modesTransport.value.orEmpty().associate { it.mode_transport_id to it.nom }
+
             // On charge les données de chaque participant
             val pTerms = withContext(Dispatchers.IO) {
                 participantVM.participants.value.orEmpty().map { p ->
                     val jours = dispoVM.fetch(p.participant_id).map { it.jour }
                     val incomp = incompVM.fetch(p.participant_id).map { it.p2_id.toString() }
                     val prefs      = prefVM.fetch(p.participant_id).map     { it.activite_id.toString() }
-                    val regimes    = prefAlimVM.fetch(p.participant_id).map { it.regime_id.toString() }
-                    val allergies  = allVM.fetch(p.participant_id).map      { it.allergie_id.toString() }
-                    val modes      = modesVM.fetch(p.participant_id).map    { it.mode_transport_id.toString() }
-                    val langues    = languesVM.fetch(p.participant_id).map  { it.langue_id.toString() }
+                    val regimes    = prefAlimVM.fetch(p.participant_id).mapNotNull { regimeMap[it.regime_id] }
+                    val allergies  = allVM.fetch(p.participant_id).mapNotNull { allergieMap[it.allergie_id] }
+                    val modes      = modesVM.fetch(p.participant_id).mapNotNull { modeMap[it.mode_transport_id] }
+                    val langues    = languesVM.fetch(p.participant_id).mapNotNull { langueMap[it.langue_id] }
                     val passees    = passeesVM.fetch(p.participant_id).map  { it.activite_id.toString() }
 
                     // On crée le terme Prolog pour chaque participant
@@ -78,10 +92,10 @@ class RecommendationViewModel(application: Application) : AndroidViewModel(appli
                 activiteVM.activites.value.orEmpty().map { a ->
                     // On charge les données de chaque activité
                     val creneaux = creneauxVM.fetch(a.activite_id).map { it.jour }
-                    val allerg   = allergActVM.fetch(a.activite_id).map { it.allergie_id.toString() }
-                    val regs     = regimeActVM.fetch(a.activite_id).map { it.regime_id.toString() }
-                    val modes    = modeActVM.fetch(a.activite_id).map { it.mode_transport_id.toString() }
-                    val langs    = langueActVM.fetch(a.activite_id).map { it.langue_id.toString() }
+                    val allerg   = allergActVM.fetch(a.activite_id).mapNotNull { allergieMap[it.allergie_id] }
+                    val regs     = regimeActVM.fetch(a.activite_id).mapNotNull { regimeMap[it.regime_id] }
+                    val modes    = modeActVM.fetch(a.activite_id).mapNotNull { modeMap[it.mode_transport_id] }
+                    val langs    = langueActVM.fetch(a.activite_id).mapNotNull { langueMap[it.langue_id] }
                     // On crée le terme Prolog pour chaque activité
                     a.toPrologTerm(
                         creneaux          = creneaux,

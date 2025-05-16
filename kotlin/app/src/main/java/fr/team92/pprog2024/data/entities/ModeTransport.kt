@@ -5,7 +5,7 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "ModeTransport")
 data class ModeTransport(
-    @PrimaryKey(autoGenerate = true)
+    @PrimaryKey
     val mode_transport_id: Int = 0,
     val nom: String
 )

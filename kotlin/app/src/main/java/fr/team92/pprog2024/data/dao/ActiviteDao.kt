@@ -1,5 +1,6 @@
 package fr.team92.pprog2024.data.dao
 
+import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -15,7 +16,10 @@ interface ActiviteDao {
     suspend fun insertActivite(activite: Activite): Long
 
     @Query("SELECT * FROM Activite")
-    suspend fun getAllActivites(): List<Activite>
+    fun getAllActivites(): LiveData<List<Activite>>
+
+    @Query("SELECT * FROM Activite WHERE activite_id = :id LIMIT 1")
+    suspend fun getById(id: Int): Activite?
 
     @Update
     suspend fun updateActivite(activite: Activite)
