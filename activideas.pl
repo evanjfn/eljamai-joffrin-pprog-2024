@@ -68,7 +68,9 @@
 
 % Activités et participants
 :- dynamic participant/15, activite/15.
-
+:- thread_local participant/15, activite/15.
+:- use_module(library(lists)).
+:- use_module(library(apply)).
 
 % Contraintes de base
 
@@ -148,8 +150,10 @@ regime_compatible(Personne, Activite) :-
 transport_compatible(Personne, Activite) :-
     participant(Personne, _, _, _, _, _, _, _, _, _, ModesTransportPerso, _, _, _, _),
     activite(Activite, _, _, _, _, _, _, _, _, _, ModesTransportActivite, _, _, _, _),
-    intersection(ModesTransportPerso, ModesTransportActivite, Intersection),
-    Intersection \= [].
+    ( ModesTransportActivite == []
+    ; intersection(ModesTransportPerso, ModesTransportActivite, Intersection),
+    Intersection \= []
+    ).
 
 % age_suffisant(Personne, Activite)
 % Vrai si l'âge du participant est supérieur ou égal à l'âge minimum requis pour l'activité

@@ -9,7 +9,7 @@ import fr.team92.pprog2024.ui.screens.MainScreen
 import fr.team92.pprog2024.viewmodel.ConsoleViewModel
 
 /**
- * Point d'entrée de l'application
+ * Point d'entrée de l'application                              
  */
 class MainActivity : ComponentActivity() {
 
