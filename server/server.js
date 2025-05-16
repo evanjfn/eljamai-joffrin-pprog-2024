@@ -26,6 +26,6 @@ app.use('/api/v1/modesTransport', modesTransportRoutes);
 app.use('/api/v1/regimes', regimesRoutes);
 
 // Démarrage du serveur
-app.listen(serverPort, () => {
+app.listen(serverPort, '0.0.0.0', () => {
     console.log(`Serveur démarré sur http://localhost:${serverPort}`);
 });

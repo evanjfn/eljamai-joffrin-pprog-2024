@@ -45,6 +45,15 @@ CREATE TYPE lieu_activite_enum AS ENUM (
     'interieur', 'exterieur'
 );
 
+-- Fonction commune pour mettre à jour updated_at
+CREATE OR REPLACE FUNCTION trg_set_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at := NOW();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
 -- Tables
 
 -- Participants
@@ -56,32 +65,62 @@ CREATE TABLE Participant (
     temps_libre INT NOT NULL CHECK (temps_libre >= 0),
     niveau_energie niveau_energie_enum NOT NULL,
     age INT NOT NULL CHECK (age >= 0),
-    participation_max_semaine INT NOT NULL CHECK (participation_max_semaine >= 0)
+    participation_max_semaine INT NOT NULL CHECK (participation_max_semaine >= 0),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at TIMESTAMPTZ NULL
 );
+
+CREATE TRIGGER trg_participant_updated
+BEFORE INSERT OR UPDATE ON Participant
+FOR EACH ROW EXECUTE PROCEDURE trg_set_updated_at();
 
 -- Liste des régimes possibles (vegetarien, sans gluten, ...)
 CREATE TABLE Regime (
     regime_id SERIAL PRIMARY KEY,
-    nom TEXT NOT NULL UNIQUE
+    nom TEXT NOT NULL UNIQUE,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at TIMESTAMPTZ NULL
 );
+
+CREATE TRIGGER trg_regime_updated
+BEFORE INSERT OR UPDATE ON Regime
+FOR EACH ROW EXECUTE PROCEDURE trg_set_updated_at();
 
 -- Liste des allergies alimentaires possibles (gluten, lactose, ...)
 CREATE TABLE Allergie (
     allergie_id SERIAL PRIMARY KEY,
-    nom TEXT NOT NULL UNIQUE
+    nom TEXT NOT NULL UNIQUE,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at TIMESTAMPTZ NULL
 );
+
+CREATE TRIGGER trg_allergie_updated
+BEFORE INSERT OR UPDATE ON Allergie
+FOR EACH ROW EXECUTE PROCEDURE trg_set_updated_at();
 
 -- Liste des modes de transport possibles (voiture, vélo, ...)
 CREATE TABLE ModeTransport (
     mode_transport_id SERIAL PRIMARY KEY,
-    nom TEXT NOT NULL UNIQUE
+    nom TEXT NOT NULL UNIQUE,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at TIMESTAMPTZ NULL
 );
+
+CREATE TRIGGER trg_mode_transport_updated
+BEFORE INSERT OR UPDATE ON ModeTransport
+FOR EACH ROW EXECUTE PROCEDURE trg_set_updated_at();
 
 -- Liste des langues parlées possibles (français, anglais, ...)
 CREATE TABLE Langue (
     langue_id SERIAL PRIMARY KEY,
-    nom TEXT NOT NULL UNIQUE
+    nom TEXT NOT NULL UNIQUE,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at TIMESTAMPTZ NULL
 );
+
+CREATE TRIGGER trg_langue_updated
+BEFORE INSERT OR UPDATE ON Langue
+FOR EACH ROW EXECUTE PROCEDURE trg_set_updated_at();
 
 -- Activités
 CREATE TABLE Activite (
@@ -95,8 +134,14 @@ CREATE TABLE Activite (
     energie_min niveau_energie_enum NOT NULL,
     distance_moyenne INT NOT NULL CHECK (distance_moyenne >= 0),
     participation_max_pers INT NOT NULL CHECK (participation_max_pers >= 0),
-    age_min INT NOT NULL CHECK (age_min >= 0)
+    age_min INT NOT NULL CHECK (age_min >= 0),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at TIMESTAMPTZ NULL
 );
+
+CREATE TRIGGER trg_activite_updated
+BEFORE INSERT OR UPDATE ON Activite
+FOR EACH ROW EXECUTE PROCEDURE trg_set_updated_at();
 
 -- Table de jointure pour les jours de la semaine où les participants sont disponibles
 CREATE TABLE ParticipantDisponibilites (

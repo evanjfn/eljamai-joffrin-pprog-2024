@@ -3,14 +3,14 @@
  * @brief Contrôleur pour la gestion des langues dans la base de données
  */
 
-const pool = require("../db");
+const pool = require("../config/db");
 
 /**
  * Récupère et retourne toutes les langues enregistrées dans la base de données
  */
 const getAllLangues = async (req, res) => {
     try {
-        const result = await pool.query("SELECT * FROM Langue");
+        const result = await pool.query("SELECT langue_id, nom, updated_at AS \"updatedAt\" FROM Langue WHERE deleted_at IS NULL");
         res.json(result.rows);
     } catch (err) {
         console.error("Erreur lors de la récupération des langues :", err.message);
@@ -24,7 +24,7 @@ const getAllLangues = async (req, res) => {
 const getLangueById = async (req, res) => {
     const { id } = req.params;
     try {
-        const result = await pool.query("SELECT * FROM Langue WHERE langue_id = $1", [id]);
+        const result = await pool.query("SELECT langue_id, nom, updated_at AS \"updatedAt\" FROM Langue WHERE langue_id = $1 AND deleted_at IS NULL", [id]);
         if (result.rows.length === 0) return res.status(404).send("Langue non trouvée");
         res.json(result.rows[0]);
     } catch (err) {
@@ -40,7 +40,8 @@ const createLangue = async (req, res) => {
     const { nom } = req.body;
     try {
         const result = await pool.query(
-            "INSERT INTO Langue (nom) VALUES ($1) RETURNING *",
+            `INSERT INTO Langue (nom) VALUES ($1) 
+                RETURNING langue_id, nom, updated_at AS "updatedAt", deleted_at AS "deletedAt", false AS "isDeleted"`,
             [nom]
         );
         res.status(201).json(result.rows[0]);
@@ -58,7 +59,10 @@ const updateLangue = async (req, res) => {
     const { nom } = req.body;
     try {
         const result = await pool.query(
-            "UPDATE Langue SET nom = $1 WHERE langue_id = $2 RETURNING *",
+            `UPDATE Langue 
+                SET nom = $1 
+                WHERE langue_id = $2 
+                RETURNING langue_id, nom, updated_at AS "updatedAt", deleted_at AS "deletedAt", (deleted_at IS NOT NULL) AS "isDeleted"`,
             [nom, id]
         );
         if (result.rows.length === 0) return res.status(404).send("Langue non trouvée");
@@ -76,7 +80,10 @@ const deleteLangue = async (req, res) => {
     const { id } = req.params;
     try {
         const result = await pool.query(
-            "DELETE FROM Langue WHERE langue_id = $1 RETURNING *",
+            `UPDATE Langue 
+                SET deleted_at = NOW() 
+                WHERE langue_id = $1 
+                RETURNING langue_id, nom, updated_at AS "updatedAt", deleted_at AS "deletedAt", true AS "isDeleted"`,
             [id]
         );
         if (result.rows.length === 0) return res.status(404).send("Langue non trouvée");

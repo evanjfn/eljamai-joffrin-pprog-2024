@@ -14,9 +14,7 @@ const pool = new Pool({
     host: dbConfig.host,
     database: dbConfig.database,
     password: dbConfig.password,
-    port: dbConfig
+    port: dbConfig.port
 });
 
-module.exports = {
-    pool
-};
+module.exports = pool;
