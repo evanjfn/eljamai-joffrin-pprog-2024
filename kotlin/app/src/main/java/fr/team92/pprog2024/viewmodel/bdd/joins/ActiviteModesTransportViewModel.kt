@@ -23,17 +23,4 @@ class ActiviteModesTransportViewModel(application: Application) : AndroidViewMod
         }
     }
 
-    fun addModeTransport(item: ActiviteModesTransport) {
-        viewModelScope.launch {
-            dao.insert(item)
-            loadModesTransport(item.activite_id)
-        }
-    }
-
-    /** Supprime tous les transports pour cette activité */
-    fun clearModesTransport(activiteId: Int) {
-        viewModelScope.launch {
-            dao.clearModesTransport(activiteId)
-        }
-    }
 }

@@ -23,18 +23,4 @@ class ParticipantPreferencesViewModel(application: Application) : AndroidViewMod
         }
     }
 
-    fun addPreference(preference: ParticipantPreferences) {
-        viewModelScope.launch {
-            dao.insert(preference)
-            loadPreferences(preference.participant_id)
-        }
-    }
-
-    fun clearPreferences(pid: Int) {
-        viewModelScope.launch {
-            dao.clearPreferences(pid)
-            loadPreferences(pid)
-        }
-
-    }
 }

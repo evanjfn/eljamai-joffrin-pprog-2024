@@ -37,7 +37,7 @@ fun Participant.toPrologTerm(
     append(langues.toPrologAtomList()).append(",")
     append("${age},")
     append(activitesPassees.toPrologAtomList()).append(",")
-    append("${participation_max_semaine}")
+    append("$participation_max_semaine")
     append(")")
 }
 
@@ -64,6 +64,6 @@ fun Activite.toPrologTerm(
     append("${distance_moyenne},")
     append("${participation_max_pers},")
     append(activiteLangues.toPrologAtomList()).append(",")
-    append("${age_min}")
+    append("$age_min")
     append(")")
 }

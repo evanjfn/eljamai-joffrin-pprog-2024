@@ -22,17 +22,4 @@ class ParticipantDisponibilitesViewModel(application: Application) : AndroidView
         }
     }
 
-    fun addDisponibilite(disponibilite: ParticipantDisponibilites) {
-        viewModelScope.launch {
-            dao.insert(disponibilite)
-            loadDisponibilites(disponibilite.participant_id)
-        }
-    }
-
-    fun clearDisponibilites(participantId: Int) {
-        viewModelScope.launch {
-            dao.clearDisponibilitesForParticipant(participantId)
-            loadDisponibilites(participantId)
-        }
-    }
 }

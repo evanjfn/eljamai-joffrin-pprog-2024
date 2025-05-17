@@ -22,18 +22,4 @@ class ParticipantIncompatibilitesViewModel(application: Application) : AndroidVi
         }
     }
 
-    fun addIncompatibilite(incompatibilite: ParticipantIncompatibilites) {
-        viewModelScope.launch {
-            dao.insert(incompatibilite)
-            loadIncompatibilites(incompatibilite.p1_id)
-        }
-    }
-
-    fun clearIncompatibilites(pid: Int) {
-        viewModelScope.launch {
-            dao.clearIncompatibilites(pid)
-            loadIncompatibilites(pid)
-        }
-
-    }
 }

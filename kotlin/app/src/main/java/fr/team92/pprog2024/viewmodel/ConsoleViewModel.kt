@@ -20,14 +20,6 @@ class ConsoleViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /**
-     * Ajoute un message à la console
-     * @param message Message à ajouter
-     */
-    fun addMessage(message: String) {
-        _messages.add(message)
-    }
-
-    /**
      * Sauvegarde les messages de la console
      */
     fun saveMessages() {

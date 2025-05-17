@@ -3,26 +3,20 @@ package fr.team92.pprog2024
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
 import androidx.activity.viewModels
-import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
+import androidx.compose.material3.MaterialTheme
 import com.google.gson.Gson
+import fr.team92.pprog2024.api.RetrofitBuilder
+import fr.team92.pprog2024.api.SyncManager
 import fr.team92.pprog2024.api.repository.ActivityRepository
 import fr.team92.pprog2024.api.repository.AllergieRepository
 import fr.team92.pprog2024.api.repository.LangueRepository
 import fr.team92.pprog2024.api.repository.ModeTransportRepository
-import fr.team92.pprog2024.api.repository.RegimeRepository
-import fr.team92.pprog2024.api.RetrofitBuilder
-import fr.team92.pprog2024.api.SyncManager
 import fr.team92.pprog2024.api.repository.ParticipantRepository
+import fr.team92.pprog2024.api.repository.RegimeRepository
 import fr.team92.pprog2024.data.AppDatabase
 import fr.team92.pprog2024.ui.screens.MainScreen
 import fr.team92.pprog2024.viewmodel.ConsoleViewModel
-import java.util.concurrent.TimeUnit
 
 /**
  * Point d'entrée de l'application                              

@@ -37,6 +37,7 @@ import fr.team92.pprog2024.prolog.PrologConsole
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.core.content.edit
 
 @Composable
 fun ConsoleScreen(messages: MutableList<String>) {
@@ -156,7 +157,7 @@ fun ConsoleScreen(messages: MutableList<String>) {
                         messages.clear()
                         messages.add(resetResult)
                         val sharedPreferences = context.getSharedPreferences("console_prefs", Context.MODE_PRIVATE)
-                        sharedPreferences.edit().clear().apply()
+                        sharedPreferences.edit { clear() }
                     }
                 },
                 modifier = Modifier.weight(1f),

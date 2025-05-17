@@ -44,7 +44,7 @@ class ActivityRepository(
 
     suspend fun add(request: ActivityRequest) {
         try {
-            val dto = api.create(request)
+            api.create(request)
             pullAll()
         } catch (e: IOException) {
             opDao.insert(

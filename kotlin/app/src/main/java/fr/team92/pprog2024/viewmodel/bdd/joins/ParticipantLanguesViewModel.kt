@@ -22,17 +22,4 @@ class ParticipantLanguesViewModel(application: Application) : AndroidViewModel(a
         }
     }
 
-    fun addLangue(item: ParticipantLangues) {
-        viewModelScope.launch {
-            dao.insert(item)
-            loadLangues(item.participant_id)
-        }
-    }
-
-    fun clearLangues(pid: Int) {
-        viewModelScope.launch {
-            dao.deleteAllForParticipant(pid)
-            loadLangues(pid)
-        }
-    }
 }

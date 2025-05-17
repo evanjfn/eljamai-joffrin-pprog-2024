@@ -73,15 +73,15 @@ fun ActivityFormDialog(
     var prioriteText by rememberSaveable { mutableStateOf(activite?.priorite?.toString() ?: "") }
     var dureeText by rememberSaveable { mutableStateOf(activite?.duree?.toString() ?: "") }
 
-    val intensiteOptions = Intensite.values().toList()
+    val intensiteOptions = Intensite.entries
     var selectedIntensite by rememberSaveable { mutableStateOf(activite?.intensite ?: intensiteOptions.first()) }
     var expandedIntensite by rememberSaveable { mutableStateOf(false) }
 
-    val lieuOptions = LieuActivite.values().toList()
+    val lieuOptions = LieuActivite.entries
     var selectedLieu by rememberSaveable { mutableStateOf(activite?.lieu ?: lieuOptions.first()) }
     var expandedLieu by rememberSaveable { mutableStateOf(false) }
 
-    val energieOptions = NiveauEnergie.values().toList()
+    val energieOptions = NiveauEnergie.entries
     var selectedEnergie by rememberSaveable { mutableStateOf(activite?.energie_min ?: energieOptions.first()) }
     var expandedEnergie by rememberSaveable { mutableStateOf(false) }
 

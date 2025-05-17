@@ -1,11 +1,8 @@
 package fr.team92.pprog2024.api.repository
 
 import com.google.gson.Gson
-import fr.team92.pprog2024.api.ActivitiesApi
-import fr.team92.pprog2024.api.dto.ActivityDto
-import fr.team92.pprog2024.api.dto.ParticipantDto
-import fr.team92.pprog2024.api.request.ActivityRequest
 import fr.team92.pprog2024.api.ParticipantApi
+import fr.team92.pprog2024.api.dto.ParticipantDto
 import fr.team92.pprog2024.api.request.ParticipantRequest
 import fr.team92.pprog2024.data.dao.ParticipantDao
 import fr.team92.pprog2024.data.dao.PendingOpDao
@@ -17,19 +14,11 @@ import fr.team92.pprog2024.data.dao.joins.ParticipantLanguesDao
 import fr.team92.pprog2024.data.dao.joins.ParticipantModesTransportDao
 import fr.team92.pprog2024.data.dao.joins.ParticipantPreferencesAlimentairesDao
 import fr.team92.pprog2024.data.dao.joins.ParticipantPreferencesDao
-import fr.team92.pprog2024.data.entities.Activite
 import fr.team92.pprog2024.data.entities.OpType
 import fr.team92.pprog2024.data.entities.Participant
 import fr.team92.pprog2024.data.entities.PendingOp
-import fr.team92.pprog2024.data.entities.enums.Intensite
 import fr.team92.pprog2024.data.entities.enums.JourSemaine
-import fr.team92.pprog2024.data.entities.enums.LieuActivite
 import fr.team92.pprog2024.data.entities.enums.NiveauEnergie
-import fr.team92.pprog2024.data.entities.joins.ActiviteAllergies
-import fr.team92.pprog2024.data.entities.joins.ActiviteCreneaux
-import fr.team92.pprog2024.data.entities.joins.ActiviteLangues
-import fr.team92.pprog2024.data.entities.joins.ActiviteModesTransport
-import fr.team92.pprog2024.data.entities.joins.ActiviteRegimes
 import fr.team92.pprog2024.data.entities.joins.ActivitesPassees
 import fr.team92.pprog2024.data.entities.joins.ParticipantAllergies
 import fr.team92.pprog2024.data.entities.joins.ParticipantDisponibilites

@@ -23,17 +23,4 @@ class ActiviteLanguesViewModel(application: Application) : AndroidViewModel(appl
         }
     }
 
-    fun addLangue(item: ActiviteLangues) {
-        viewModelScope.launch {
-            dao.insert(item)
-            loadLangues(item.activite_id)
-        }
-    }
-
-    /** Supprime tous les langues pour cette activité */
-    fun clearLangues(activiteId: Int) {
-        viewModelScope.launch {
-            dao.clearLangues(activiteId)
-        }
-    }
 }

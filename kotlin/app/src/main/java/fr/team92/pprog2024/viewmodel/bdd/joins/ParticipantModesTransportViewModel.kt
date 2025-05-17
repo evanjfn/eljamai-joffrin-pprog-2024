@@ -22,17 +22,4 @@ class ParticipantModesTransportViewModel(application: Application) : AndroidView
         }
     }
 
-    fun addModeTransport(item: ParticipantModesTransport) {
-        viewModelScope.launch {
-            dao.insert(item)
-            loadModesTransport(item.participant_id)
-        }
-    }
-
-    fun clearModesTransport(pid: Int) {
-        viewModelScope.launch {
-            dao.deleteAllForParticipant(pid)
-            loadModesTransport(pid)
-        }
-    }
 }

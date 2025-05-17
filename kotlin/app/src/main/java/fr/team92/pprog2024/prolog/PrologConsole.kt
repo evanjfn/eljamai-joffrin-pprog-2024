@@ -13,7 +13,6 @@ import java.net.Socket
  * Gère la connexion au serveur Prolog via un socket.
  */
 class PrologConsole private constructor(
-    private val socket: Socket,
     private val writer: PrintWriter,
     private val reader: BufferedReader,
     private val welcome: String,
@@ -29,8 +28,8 @@ class PrologConsole private constructor(
             val reader = BufferedReader(InputStreamReader(socket.getInputStream(), Charsets.UTF_8))
             // Lecture du message de bienvenue et du prompt initial
             val welcome = reader.readLine()  // Message de bienvenue
-            val promptLine = reader.readLine()  // Ligne de prompt ("?- ")
-            PrologConsole(socket, writer, reader, welcome)
+            reader.readLine()  // Ligne de prompt ("?- ")
+            PrologConsole(writer, reader, welcome)
         }
     }
 

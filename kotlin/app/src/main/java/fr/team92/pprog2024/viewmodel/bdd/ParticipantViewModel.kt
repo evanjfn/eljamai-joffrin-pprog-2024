@@ -3,7 +3,6 @@ package fr.team92.pprog2024.viewmodel.bdd
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import fr.team92.pprog2024.api.ParticipantApi
