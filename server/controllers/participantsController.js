@@ -11,9 +11,8 @@ const pool = require("../config/db");
 const getAllParticipants = async (req, res) => {
     try {
         const result = await pool.query(
-            `SELECT participant_id, nom, budget, distance, temps_libre AS "tempsLibere",
-                    niveau_energie AS "niveauEnergie", age, participation_max_semaine AS "participationMaxSemaine",
-                    updated_at AS "updatedAt"
+            `SELECT participant_id, nom, budget, distance, temps_libre,
+                    niveau_energie, age, participation_max_semaine
              FROM Participant
              WHERE deleted_at IS NULL`
         );
@@ -31,9 +30,8 @@ const getParticipantById = async (req, res) => {
     const { id } = req.params;
     try {
         const result = await pool.query(
-            `SELECT participant_id, nom, budget, distance, temps_libre AS "tempsLibere",
-                    niveau_energie AS "niveauEnergie", age, participation_max_semaine AS "participationMaxSemaine",
-                    updated_at AS "updatedAt"
+            `SELECT participant_id, nom, budget, distance, temps_libre,
+                    niveau_energie, age, participation_max_semaine
              FROM Participant
              WHERE participant_id = $1 AND deleted_at IS NULL`,
             [id]
@@ -64,9 +62,8 @@ const createParticipant = async (req, res) => {
             `INSERT INTO Participant
                (nom, budget, distance, temps_libre, niveau_energie, age, participation_max_semaine)
              VALUES ($1,$2,$3,$4,$5,$6,$7)
-             RETURNING participant_id, nom, budget, distance, temps_libre AS "tempsLibere",
-                       niveau_energie AS "niveauEnergie", age, participation_max_semaine AS "participationMaxSemaine",
-                       updated_at AS "updatedAt", deleted_at AS "deletedAt", false AS "isDeleted"`,
+             RETURNING participant_id, nom, budget, distance, temps_libre,
+                       niveau_energie, age, participation_max_semaine`,
             [nom, budget, distance, temps_libre, niveau_energie, age, participation_max_semaine]
         );
 
@@ -148,9 +145,8 @@ const updateParticipant = async (req, res) => {
              SET nom=$1, budget=$2, distance=$3, temps_libre=$4,
                  niveau_energie=$5, age=$6, participation_max_semaine=$7
              WHERE participant_id=$8
-             RETURNING participant_id, nom, budget, distance, temps_libre AS "tempsLibere",
-                       niveau_energie AS "niveauEnergie", age, participation_max_semaine AS "participationMaxSemaine",
-                       updated_at AS "updatedAt", deleted_at AS "deletedAt", (deleted_at IS NOT NULL) AS "isDeleted"`,
+             RETURNING participant_id, nom, budget, distance, temps_libre,
+                       niveau_energie, age, participation_max_semaine`,
             [nom, budget, distance, temps_libre, niveau_energie, age, participation_max_semaine, id]
         );
 
@@ -203,8 +199,7 @@ const deleteParticipant = async (req, res) => {
             `UPDATE Participant
              SET deleted_at = NOW()
              WHERE participant_id = $1
-             RETURNING participant_id, nom, updated_at AS "updatedAt",
-                       deleted_at AS "deletedAt", true AS "isDeleted"`,
+             RETURNING participant_id, nom`,
             [id]
         );
         if (result.rows.length === 0) return res.status(404).send("Participant non trouvé");
@@ -216,7 +211,6 @@ const deleteParticipant = async (req, res) => {
 };
 
 module.exports = {
-    getParticipantsChanges,
     getAllParticipants,
     getParticipantById,
     createParticipant,

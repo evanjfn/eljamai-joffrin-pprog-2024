@@ -11,7 +11,7 @@ const pool = require("../config/db");
 const getAllModesTransport = async (req, res) => {
     try {
         const result = await pool.query(
-            `SELECT mode_transport_id, nom, updated_at AS "updatedAt"
+            `SELECT mode_transport_id, nom
              FROM ModeTransport
              WHERE deleted_at IS NULL`
         );
@@ -29,7 +29,7 @@ const getModeTransportById = async (req, res) => {
     const { id } = req.params;
     try {
         const result = await pool.query(
-            `SELECT mode_transport_id, nom, updated_at AS "updatedAt"
+            `SELECT mode_transport_id, nom
              FROM ModeTransport
              WHERE mode_transport_id = $1
                AND deleted_at IS NULL`,
@@ -52,7 +52,7 @@ const createModeTransport = async (req, res) => {
         const result = await pool.query(
             `INSERT INTO ModeTransport (nom)
              VALUES ($1)
-             RETURNING mode_transport_id, nom, updated_at AS "updatedAt", deleted_at AS "deletedAt", false AS "isDeleted"`,
+             RETURNING mode_transport_id, nom`,
             [nom]
         );
         res.status(201).json(result.rows[0]);
@@ -73,7 +73,7 @@ const updateModeTransport = async (req, res) => {
             `UPDATE ModeTransport
              SET nom = $1
              WHERE mode_transport_id = $2
-             RETURNING mode_transport_id, nom, updated_at AS "updatedAt", deleted_at AS "deletedAt", (deleted_at IS NOT NULL) AS "isDeleted"`,
+             RETURNING mode_transport_id, nom`,
             [nom, id]
         );
         if (result.rows.length === 0) return res.status(404).send("Mode de transport non trouvé");
@@ -94,7 +94,7 @@ const deleteModeTransport = async (req, res) => {
             `UPDATE ModeTransport
              SET deleted_at = NOW()
              WHERE mode_transport_id = $1
-             RETURNING mode_transport_id, nom, updated_at AS "updatedAt", deleted_at AS "deletedAt", true AS "isDeleted"`,
+             RETURNING mode_transport_id, nom`,
             [id]
         );
         if (result.rows.length === 0) return res.status(404).send("Mode de transport non trouvé");

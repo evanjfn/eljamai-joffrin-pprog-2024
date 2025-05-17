@@ -11,7 +11,7 @@ const pool = require("../config/db");
 const getAllRegimes = async (req, res) => {
     try {
         const result = await pool.query(
-            `SELECT regime_id, nom, updated_at AS "updatedAt"
+            `SELECT regime_id, nom
              FROM Regime
              WHERE deleted_at IS NULL`
         );
@@ -29,7 +29,7 @@ const getRegimeById = async (req, res) => {
     const { id } = req.params;
     try {
         const result = await pool.query(
-            `SELECT regime_id, nom, updated_at AS "updatedAt"
+            `SELECT regime_id, nom
              FROM Regime
              WHERE regime_id = $1
                AND deleted_at IS NULL`,
@@ -52,7 +52,7 @@ const createRegime = async (req, res) => {
         const result = await pool.query(
             `INSERT INTO Regime (nom)
              VALUES ($1)
-             RETURNING regime_id, nom, updated_at AS "updatedAt", deleted_at AS "deletedAt", false AS "isDeleted"`,
+             RETURNING regime_id, nom`,
             [nom]
         );
         res.status(201).json(result.rows[0]);
@@ -73,7 +73,7 @@ const updateRegime = async (req, res) => {
             `UPDATE Regime
              SET nom = $1
              WHERE regime_id = $2
-             RETURNING regime_id, nom, updated_at AS "updatedAt", deleted_at AS "deletedAt", (deleted_at IS NOT NULL) AS "isDeleted"`,
+             RETURNING regime_id, nom`,
             [nom, id]
         );
         if (result.rows.length === 0) return res.status(404).send("Régime alimentaire non trouvé");
@@ -94,7 +94,7 @@ const deleteRegime = async (req, res) => {
             `UPDATE Regime
              SET deleted_at = NOW()
              WHERE regime_id = $1
-             RETURNING regime_id, nom, updated_at AS "updatedAt", deleted_at AS "deletedAt", true AS "isDeleted"`,
+             RETURNING regime_id, nom`,
             [id]
         );
         if (result.rows.length === 0) return res.status(404).send("Régime alimentaire non trouvé");

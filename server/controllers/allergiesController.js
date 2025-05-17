@@ -11,7 +11,7 @@ const pool = require("../config/db");
 const getAllAllergies = async (req, res) => {
     try {
         const result = await pool.query(
-            `SELECT allergie_id, nom, updated_at AS "updatedAt"
+            `SELECT allergie_id, nom
              FROM Allergie
              WHERE deleted_at IS NULL`
         );
@@ -29,7 +29,7 @@ const getAllergyById = async (req, res) => {
     const { id } = req.params;
     try {
         const result = await pool.query(
-            `SELECT allergie_id, nom, updated_at AS "updatedAt"
+            `SELECT allergie_id, nom
              FROM Allergie
              WHERE allergie_id = $1
                AND deleted_at IS NULL`,
@@ -52,7 +52,7 @@ const createAllergy = async (req, res) => {
         const result = await pool.query(
             `INSERT INTO Allergie (nom)
              VALUES ($1)
-             RETURNING allergie_id, nom, updated_at AS "updatedAt", deleted_at AS "deletedAt", false AS "isDeleted"`,
+             RETURNING allergie_id, nom`,
             [nom]
         );
         res.status(201).json(result.rows[0]);
@@ -73,7 +73,7 @@ const updateAllergy = async (req, res) => {
             `UPDATE Allergie
              SET nom = $1
              WHERE allergie_id = $2
-             RETURNING allergie_id, nom, updated_at AS "updatedAt", deleted_at AS "deletedAt", (deleted_at IS NOT NULL) AS "isDeleted"`,
+             RETURNING allergie_id, nom`,
             [nom, id]
         );
         if (result.rows.length === 0) return res.status(404).send("Allergie non trouvée");
@@ -94,7 +94,7 @@ const deleteAllergy = async (req, res) => {
             `UPDATE Allergie
              SET deleted_at = NOW()
              WHERE allergie_id = $1
-             RETURNING allergie_id, nom, updated_at AS "updatedAt", deleted_at AS "deletedAt", true AS "isDeleted"`,
+             RETURNING allergie_id, nom`,
             [id]
         );
         if (result.rows.length === 0) return res.status(404).send("Allergie non trouvée");

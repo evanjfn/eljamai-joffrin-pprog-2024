@@ -12,8 +12,7 @@ const getAllActivities = async (req, res) => {
     try {
         const result = await pool.query(
             `SELECT activite_id, nom, prix, priorite, duree, intensite, lieu, energie_min,
-              distance_moyenne, participation_max_pers, age_min,
-              updated_at AS "updatedAt"
+              distance_moyenne, participation_max_pers, age_min
        FROM Activite
        WHERE deleted_at IS NULL`
         );
@@ -32,8 +31,7 @@ const getActivityById = async (req, res) => {
     try {
         const result = await pool.query(
             `SELECT activite_id, nom, prix, priorite, duree, intensite, lieu, energie_min,
-              distance_moyenne, participation_max_pers, age_min,
-              updated_at AS "updatedAt"
+              distance_moyenne, participation_max_pers, age_min
        FROM Activite
        WHERE activite_id = $1 AND deleted_at IS NULL`,
             [id]
@@ -65,8 +63,7 @@ const createActivity = async (req, res) => {
           distance_moyenne, participation_max_pers, age_min)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
        RETURNING activite_id, nom, prix, priorite, duree, intensite, lieu,
-                 energie_min, distance_moyenne, participation_max_pers, age_min,
-                 updated_at AS "updatedAt", deleted_at AS "deletedAt", false AS "isDeleted"`,
+                 energie_min, distance_moyenne, participation_max_pers, age_min`,
             [nom, prix, priorite, duree, intensite, lieu, energie_min,
                 distance_moyenne, participation_max_pers, age_min]
         );
@@ -136,8 +133,7 @@ const updateActivity = async (req, res) => {
            energie_min=$7, distance_moyenne=$8, participation_max_pers=$9, age_min=$10
        WHERE activite_id=$11
        RETURNING activite_id, nom, prix, priorite, duree, intensite, lieu,
-                 energie_min, distance_moyenne, participation_max_pers, age_min,
-                 updated_at AS "updatedAt", deleted_at AS "deletedAt", (deleted_at IS NOT NULL) AS "isDeleted"`,
+                 energie_min, distance_moyenne, participation_max_pers, age_min`,
             [nom, prix, priorite, duree, intensite, lieu, energie_min,
                 distance_moyenne, participation_max_pers, age_min, id]
         );
@@ -186,8 +182,7 @@ const deleteActivity = async (req, res) => {
             `UPDATE Activite
        SET deleted_at = NOW()
        WHERE activite_id = $1
-       RETURNING activite_id, nom, updated_at AS "updatedAt",
-                 deleted_at AS "deletedAt", true AS "isDeleted"`,
+       RETURNING activite_id, nom`,
             [id]
         );
         if (result.rows.length === 0) return res.status(404).send("Activité non trouvée");
