@@ -11,10 +11,33 @@ const pool = require("../config/db");
 const getAllActivities = async (req, res) => {
     try {
         const result = await pool.query(
-            `SELECT activite_id, nom, prix, priorite, duree, intensite, lieu, energie_min,
-              distance_moyenne, participation_max_pers, age_min
-       FROM Activite
-       WHERE deleted_at IS NULL`
+            `SELECT
+                a.activite_id,
+                a.nom,
+                a.prix,
+                a.priorite,
+                a.duree,
+                a.intensite,
+                a.lieu,
+                a.energie_min,
+                a.distance_moyenne,
+                a.participation_max_pers,
+                a.age_min,
+                COALESCE(json_agg(DISTINCT al.langue_id) FILTER (WHERE al.langue_id IS NOT NULL), '[]') AS langues,
+                COALESCE(json_agg(DISTINCT rg.regime_id) FILTER (WHERE rg.regime_id IS NOT NULL), '[]') AS regimes,
+                COALESCE(json_agg(DISTINCT ay.allergie_id) FILTER (WHERE ay.allergie_id IS NOT NULL), '[]') AS allergies,
+                COALESCE(json_agg(DISTINCT mt.mode_transport_id)
+                      FILTER (WHERE mt.mode_transport_id IS NOT NULL), '[]') AS modes_transport,
+                COALESCE(json_agg(DISTINCT cr.jour) FILTER (WHERE cr.jour IS NOT NULL), '[]') AS creneaux,
+                a.updated_at AS "updatedAt"
+            FROM Activite a
+            LEFT JOIN ActiviteLangues al ON a.activite_id = al.activite_id
+            LEFT JOIN ActiviteRegimes rg ON a.activite_id = rg.activite_id
+            LEFT JOIN ActiviteAllergies ay ON a.activite_id = ay.activite_id
+            LEFT JOIN ActiviteModesTransport mt ON a.activite_id = mt.activite_id
+            LEFT JOIN ActiviteCreneaux cr ON a.activite_id = cr.activite_id
+            WHERE a.deleted_at IS NULL
+            GROUP BY a.activite_id`
         );
         res.json(result.rows);
     } catch (err) {
@@ -30,10 +53,33 @@ const getActivityById = async (req, res) => {
     const { id } = req.params;
     try {
         const result = await pool.query(
-            `SELECT activite_id, nom, prix, priorite, duree, intensite, lieu, energie_min,
-              distance_moyenne, participation_max_pers, age_min
-       FROM Activite
-       WHERE activite_id = $1 AND deleted_at IS NULL`,
+            `SELECT
+                a.activite_id,
+                a.nom,
+                a.prix,
+                a.priorite,
+                a.duree,
+                a.intensite,
+                a.lieu,
+                a.energie_min,
+                a.distance_moyenne,
+                a.participation_max_pers,
+                a.age_min,
+                COALESCE(json_agg(DISTINCT al.langue_id) FILTER (WHERE al.langue_id IS NOT NULL), '[]') AS langues,
+                COALESCE(json_agg(DISTINCT rg.regime_id) FILTER (WHERE rg.regime_id IS NOT NULL), '[]') AS regimes,
+                COALESCE(json_agg(DISTINCT ay.allergie_id) FILTER (WHERE ay.allergie_id IS NOT NULL), '[]') AS allergies,
+                COALESCE(json_agg(DISTINCT mt.mode_transport_id)
+                      FILTER (WHERE mt.mode_transport_id IS NOT NULL), '[]') AS modes_transport,
+                COALESCE(json_agg(DISTINCT cr.jour) FILTER (WHERE cr.jour IS NOT NULL), '[]') AS creneaux,
+                a.updated_at AS "updatedAt"
+            FROM Activite a
+            LEFT JOIN ActiviteLangues al ON a.activite_id = al.activite_id
+            LEFT JOIN ActiviteRegimes rg ON a.activite_id = rg.activite_id
+            LEFT JOIN ActiviteAllergies ay ON a.activite_id = ay.activite_id
+            LEFT JOIN ActiviteModesTransport mt ON a.activite_id = mt.activite_id
+            LEFT JOIN ActiviteCreneaux cr ON a.activite_id = cr.activite_id
+            WHERE a.activite_id = $1 AND a.deleted_at IS NULL
+            GROUP BY a.activite_id`,
             [id]
         );
         if (result.rows.length === 0) return res.status(404).send("Activité non trouvée");
