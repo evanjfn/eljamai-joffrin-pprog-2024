@@ -17,7 +17,7 @@ class ActivIdeasClient private constructor(
     private val reader: BufferedReader
 ) {
     companion object {
-        private const val HOST = "10.0.2.2"
+        private const val HOST = "dev.intra.team92.fr"
         private const val PORT = 60001
 
         /** Se connecte au serveur et lit la ligne de bienvenue. */
