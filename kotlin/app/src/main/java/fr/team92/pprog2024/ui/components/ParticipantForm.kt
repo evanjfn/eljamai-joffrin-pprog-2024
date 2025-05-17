@@ -87,6 +87,14 @@ data class ParticipantFormData(
 @Composable
 fun ParticipantFormDialog(
     participant: Participant?,
+    initialDisponibilites: List<JourSemaine> = emptyList(),
+    initialIncompatibilites: List<Int>     = emptyList(),
+    initialPreferences: List<Int>          = emptyList(),
+    initialPrefAlim: List<Int>             = emptyList(),
+    initialAllergies: List<Int>            = emptyList(),
+    initialModesTransport: List<Int>       = emptyList(),
+    initialLangues: List<Int>              = emptyList(),
+    initialActivitesPassees: List<Int>     = emptyList(),
     onDismiss: () -> Unit,
     onSave: (ParticipantFormData) -> Unit,
     onManageRegimes: () -> Unit = {},
@@ -116,42 +124,42 @@ fun ParticipantFormDialog(
     val selectedDisponibilites = rememberSaveable(saver = listSaver(
         save = { stateList -> stateList.toList() },
         restore = { restored -> mutableStateListOf(*restored.toTypedArray()) }
-    )) { mutableStateListOf<JourSemaine>() }
+    )) { mutableStateListOf<JourSemaine>(*initialDisponibilites.toTypedArray()) }
 
     val selectedIncompatibilites = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { mutableStateListOf(*it.toTypedArray()) }
-    )) { mutableStateListOf<Int>() }
+    )) { mutableStateListOf<Int>(*initialIncompatibilites.toTypedArray()) }
 
     val selectedPreferences = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { mutableStateListOf(*it.toTypedArray()) }
-    )) { mutableStateListOf<Int>() }
+    )) { mutableStateListOf<Int>(*initialPreferences.toTypedArray()) }
 
     val selectedPrefAlim = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { mutableStateListOf(*it.toTypedArray()) }
-    )) { mutableStateListOf<Int>() }
+    )) { mutableStateListOf<Int>(*initialPrefAlim.toTypedArray()) }
 
     val selectedAllergies = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { mutableStateListOf(*it.toTypedArray()) }
-    )) { mutableStateListOf<Int>() }
+    )) { mutableStateListOf<Int>(*initialAllergies.toTypedArray()) }
 
     val selectedModesTransport = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { mutableStateListOf(*it.toTypedArray()) }
-    )) { mutableStateListOf<Int>() }
+    )) { mutableStateListOf<Int>(*initialModesTransport.toTypedArray()) }
 
     val selectedLangues = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { mutableStateListOf(*it.toTypedArray()) }
-    )) { mutableStateListOf<Int>() }
+    )) { mutableStateListOf<Int>(*initialLangues.toTypedArray()) }
 
     val selectedActivitesPassees = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { mutableStateListOf(*it.toTypedArray()) }
-    )) { mutableStateListOf<Int>() }
+    )) { mutableStateListOf<Int>(*initialActivitesPassees.toTypedArray()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

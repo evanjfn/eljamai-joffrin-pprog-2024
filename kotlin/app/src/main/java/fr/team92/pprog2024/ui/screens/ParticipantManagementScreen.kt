@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.team92.pprog2024.api.request.ParticipantRequest
 import fr.team92.pprog2024.data.entities.Participant
+import fr.team92.pprog2024.ui.components.ParticipantFormData
 import fr.team92.pprog2024.ui.components.ParticipantFormDialog
 import fr.team92.pprog2024.viewmodel.bdd.ActiviteViewModel
 import fr.team92.pprog2024.viewmodel.bdd.AllergieViewModel
@@ -99,7 +100,7 @@ fun ParticipantManagementScreen(
 
     // Variables pour le formulaire d'ajout / modif
     var showDialog by remember { mutableStateOf(false) }
-    var selectedParticipant by remember { mutableStateOf<Participant?>(null) }
+    var formData by remember { mutableStateOf<ParticipantFormData?>(null) }
 
     var showAllergieDialog by remember { mutableStateOf(false) }
     var showLangueDialog by remember { mutableStateOf(false) }
@@ -110,7 +111,7 @@ fun ParticipantManagementScreen(
         topBar = { TopAppBar(title = { Text("Gérer les participants") }) },
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                selectedParticipant = null
+                formData = null
                 showDialog = true
             }) {
                 Icon(Icons.Filled.Add, contentDescription = "Ajouter")
@@ -119,16 +120,68 @@ fun ParticipantManagementScreen(
     ) { padding ->
         // Affichage de la liste
         LazyColumn(modifier = Modifier.padding(padding)) {
-            items(participants) { participant ->
+            items(participants) { p ->
+
+                val dispoVM = viewModel<ParticipantDisponibilitesViewModel>(key = "d_${p.participant_id}")
+                LaunchedEffect(p.participant_id) { dispoVM.loadDisponibilites(p.participant_id) }
+                val disps by dispoVM.disponibilites.observeAsState(emptyList())
+                val dispoList = disps.map { it.jour }
+
+                val incompVM = viewModel<ParticipantIncompatibilitesViewModel>(key = "i_${p.participant_id}")
+                LaunchedEffect(p.participant_id) { incompVM.loadIncompatibilites(p.participant_id) }
+                val incomps by incompVM.incompatibilites.observeAsState(emptyList())
+                val incompList = incomps.map { it.p2_id }
+
+                val prefVM = viewModel<ParticipantPreferencesViewModel>(key = "pr_${p.participant_id}")
+                LaunchedEffect(p.participant_id) { prefVM.loadPreferences(p.participant_id) }
+                val prefs by prefVM.preferences.observeAsState(emptyList())
+                val prefList = prefs.map { it.activite_id }
+
+                val prefAlimVM = viewModel<ParticipantPreferencesAlimentairesViewModel>(key = "pa_${p.participant_id}")
+                LaunchedEffect(p.participant_id) { prefAlimVM.loadPreferencesAlimentaires(p.participant_id) }
+                val prefAlims by prefAlimVM.preferencesAlimentaires.observeAsState(emptyList())
+                val prefAlimList = prefAlims.map { it.regime_id }
+
+                val allergyVM = viewModel<ParticipantAllergiesViewModel>(key = "al_${p.participant_id}")
+                LaunchedEffect(p.participant_id) { allergyVM.loadAllergies(p.participant_id) }
+                val alListRaw by allergyVM.allergies.observeAsState(emptyList())
+                val allergyList = alListRaw.map { it.allergie_id }
+
+                val modesVM = viewModel<ParticipantModesTransportViewModel>(key = "mt_${p.participant_id}")
+                LaunchedEffect(p.participant_id) { modesVM.loadModesTransport(p.participant_id) }
+                val modes by modesVM.modesTransport.observeAsState(emptyList())
+                val modeList = modes.map { it.mode_transport_id }
+
+                val languesVM = viewModel<ParticipantLanguesViewModel>(key = "lg_${p.participant_id}")
+                LaunchedEffect(p.participant_id) { languesVM.loadLangues(p.participant_id) }
+                val langs by languesVM.langues.observeAsState(emptyList())
+                val langList = langs.map { it.langue_id }
+
+                val passeesVM = viewModel<ActivitesPasseesViewModel>(key = "ap_${p.participant_id}")
+                LaunchedEffect(p.participant_id) { passeesVM.loadActivitesPassees(p.participant_id) }
+                val passees by passeesVM.activitesPassees.observeAsState(emptyList())
+                val passeesList = passees.map { it.activite_id }
+
                 ParticipantItem(
-                    participant = participant,
+                    participant = p,
                     allParticipants = participantsMap,
                     activities = activitiesMap,
                     allergieMap = allergieMap,
                     modeTransportMap = modeTransportMap,
                     langueMap = langueMap,
                     regimeMap = regimeMap,
-                    onEdit = { selectedParticipant = it; showDialog = true },
+                    onEdit = { formData = ParticipantFormData(
+                        participant             = p,
+                        disponibilites          = dispoList,
+                        incompatibilites        = incompList,
+                        preferences             = prefList,
+                        preferencesAlimentaires = prefAlimList,
+                        allergies               = allergyList,
+                        modesTransport          = modeList,
+                        langues                 = langList,
+                        activitesPassees        = passeesList
+                    )
+                        showDialog = true },
                     onDelete = { viewModel.deleteParticipant(it.participant_id) }
                 )
             }
@@ -138,32 +191,40 @@ fun ParticipantManagementScreen(
     // Formulaire d'ajout / modif
     if (showDialog) {
         ParticipantFormDialog(
-            participant = selectedParticipant,
+            participant = formData?.participant,
+            initialDisponibilites = formData?.disponibilites ?: emptyList(),
+            initialIncompatibilites = formData?.incompatibilites ?: emptyList(),
+            initialPreferences = formData?.preferences ?: emptyList(),
+            initialPrefAlim = formData?.preferencesAlimentaires ?: emptyList(),
+            initialAllergies = formData?.allergies ?: emptyList(),
+            initialModesTransport = formData?.modesTransport ?: emptyList(),
+            initialLangues = formData?.langues ?: emptyList(),
+            initialActivitesPassees = formData?.activitesPassees ?: emptyList(),
             onDismiss = { showDialog = false },
-            onSave = { participantData ->
+            onSave = { data ->
                 val req = ParticipantRequest(
-                    nom = participantData.participant.nom,
-                    budget = participantData.participant.budget,
-                    distance = participantData.participant.distance,
-                    temps_libre = participantData.participant.temps_libre,
-                    niveau_energie = participantData.participant.niveau_energie.name.lowercase(),
-                    age = participantData.participant.age,
-                    participation_max_semaine = participantData.participant.participation_max_semaine,
-                    pref_alimentaires = participantData.preferencesAlimentaires,
-                    allergies = participantData.allergies,
-                    modes_transport = participantData.modesTransport,
-                    langues = participantData.langues,
-                    disponibilites = participantData.disponibilites.map { it.name.lowercase() },
-                    incompatibles = participantData.incompatibilites,
-                    preferences = participantData.preferences,
-                    activites_passees = participantData.activitesPassees
+                    nom = data.participant.nom,
+                    budget = data.participant.budget,
+                    distance = data.participant.distance,
+                    temps_libre = data.participant.temps_libre,
+                    niveau_energie = data.participant.niveau_energie.name.lowercase(),
+                    age = data.participant.age,
+                    participation_max_semaine = data.participant.participation_max_semaine,
+                    pref_alimentaires = data.preferencesAlimentaires,
+                    allergies = data.allergies,
+                    modes_transport = data.modesTransport,
+                    langues = data.langues,
+                    disponibilites = data.disponibilites.map { it.name.lowercase() },
+                    incompatibles = data.incompatibilites,
+                    preferences = data.preferences,
+                    activites_passees = data.activitesPassees
                 )
-                if (selectedParticipant == null) {
+                if (formData == null) {
                     // Création
                     viewModel.addParticipant(req)
                 } else {
                     // Mis eà jour
-                    viewModel.updateParticipant(participantData.participant.participant_id, req)
+                    viewModel.updateParticipant(data.participant.participant_id, req)
                 }
                 showDialog = false
             },

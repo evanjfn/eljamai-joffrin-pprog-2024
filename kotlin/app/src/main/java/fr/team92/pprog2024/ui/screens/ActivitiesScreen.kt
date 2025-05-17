@@ -69,7 +69,7 @@ fun ActivitiesScreen(
     val modeMap = allModes.associate { it.mode_transport_id to it.nom }
 
     var showDialog by remember { mutableStateOf(false) }
-    var selectedActivite by remember { mutableStateOf<Activite?>(null) }
+    var formData by remember { mutableStateOf<ActivityFormData?>(null) }
 
     var showAllergieDialog by remember { mutableStateOf(false) }
     var showLangueDialog by remember { mutableStateOf(false) }
@@ -82,7 +82,7 @@ fun ActivitiesScreen(
         },
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                selectedActivite = null
+                formData = null
                 showDialog = true
             }) {
                 Icon(Icons.Default.Add, contentDescription = "Ajouter une activité")
@@ -124,6 +124,11 @@ fun ActivitiesScreen(
                 val creneaux by creneauxVM.creneaux.observeAsState(emptyList())
                 val creneauxList = creneaux.map { it.jour }
 
+                val langIds      = langues.map    { it.langue_id }
+                val regimeIds    = regimes.map    { it.regime_id }
+                val allergyIds   = allergies.map  { it.allergie_id }
+                val modeIds      = modes.map      { it.mode_transport_id }
+
                 ActivityRow(
                     activite = activite,
                     langues = languesList,
@@ -132,7 +137,14 @@ fun ActivitiesScreen(
                     modesTransport = modesList,
                     creneaux = creneauxList,
                     onEdit = {
-                        selectedActivite = activite
+                        formData = ActivityFormData(
+                            activite = activite,
+                            creneaux = creneauxList,
+                            allergies = allergyIds,
+                            regimes   = regimeIds,
+                            langues   = langIds,
+                            modesTransport = modeIds
+                        )
                         showDialog = true
                     },
                     onDelete = {
@@ -145,32 +157,37 @@ fun ActivitiesScreen(
 
     if (showDialog) {
         ActivityFormDialog(
-            activite = selectedActivite,
+            activite = formData?.activite,
+            initialCreneaux = formData?.creneaux ?: emptyList(),
+            initialAllergies = formData?.allergies ?: emptyList(),
+            initialRegimes = formData?.regimes ?: emptyList(),
+            initialLangues = formData?.langues ?: emptyList(),
+            initialModes = formData?.modesTransport ?: emptyList(),
             onDismiss = { showDialog = false },
-            onSave = { formData: ActivityFormData ->
+            onSave = { newData: ActivityFormData ->
                 val req = ActivityRequest(
-                    nom = formData.activite.nom,
-                    prix = formData.activite.prix,
-                    priorite = formData.activite.priorite,
-                    duree = formData.activite.duree,
-                    intensite = formData.activite.intensite.name.lowercase(),
-                    lieu = formData.activite.lieu.name.lowercase(),
-                    energie_min = formData.activite.energie_min.name.lowercase(),
-                    distance_moyenne = formData.activite.distance_moyenne,
-                    participation_max_pers = formData.activite.participation_max_pers,
-                    age_min = formData.activite.age_min,
-                    langues = formData.langues,
-                    regimes = formData.regimes,
-                    allergies = formData.allergies,
-                    modes_transport = formData.modesTransport,
-                    creneaux = formData.creneaux.map { it.name.lowercase() }
+                    nom = newData.activite.nom,
+                    prix = newData.activite.prix,
+                    priorite = newData.activite.priorite,
+                    duree = newData.activite.duree,
+                    intensite = newData.activite.intensite.name.lowercase(),
+                    lieu = newData.activite.lieu.name.lowercase(),
+                    energie_min = newData.activite.energie_min.name.lowercase(),
+                    distance_moyenne = newData.activite.distance_moyenne,
+                    participation_max_pers = newData.activite.participation_max_pers,
+                    age_min = newData.activite.age_min,
+                    langues = newData.langues,
+                    regimes = newData.regimes,
+                    allergies = newData.allergies,
+                    modes_transport = newData.modesTransport,
+                    creneaux = newData.creneaux.map { it.name.lowercase() }
                 )
-                if (selectedActivite == null) {
+                if (formData == null) {
                     // Création
                     activiteViewModel.addActivite(req)
                 } else {
                     // Mise à jour
-                    activiteViewModel.updateActivite(formData.activite.activite_id, req)
+                    activiteViewModel.updateActivite(newData.activite.activite_id, req)
                 }
                 showDialog = false
             },

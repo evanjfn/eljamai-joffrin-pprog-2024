@@ -48,6 +48,11 @@ data class ActivityFormData(
 @Composable
 fun ActivityFormDialog(
     activite: Activite?,
+    initialCreneaux: List<JourSemaine> = emptyList(),
+    initialAllergies: List<Int> = emptyList(),
+    initialRegimes: List<Int> = emptyList(),
+    initialLangues:  List<Int> = emptyList(),
+    initialModes:    List<Int> = emptyList(),
     onDismiss: () -> Unit,
     onSave: (ActivityFormData) -> Unit,
     onManageAllergies: () -> Unit,
@@ -94,28 +99,28 @@ fun ActivityFormDialog(
     val selectedCreneaux = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { it.toMutableStateList() }
-    )) { mutableStateListOf<JourSemaine>() }
+    )) { mutableStateListOf<JourSemaine>().apply { addAll(initialCreneaux) } }
 
 
     val selectedAllergies = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { it.toMutableStateList() }
-    )) { mutableStateListOf<Int>() }
+    )) { mutableStateListOf<Int>().apply { addAll(initialAllergies) } }
 
     val selectedRegimes = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { it.toMutableStateList() }
-    )) { mutableStateListOf<Int>() }
+    )) { mutableStateListOf<Int>().apply { addAll(initialRegimes) } }
 
     val selectedLangues = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { it.toMutableStateList() }
-    )) { mutableStateListOf<Int>() }
+    )) { mutableStateListOf<Int>().apply { addAll(initialLangues) } }
 
     val selectedModes = rememberSaveable(saver = listSaver(
         save = { it.toList() },
         restore = { it.toMutableStateList() }
-    )) { mutableStateListOf<Int>() }
+    )) { mutableStateListOf<Int>().apply { addAll(initialModes) } }
 
     // Dialog pour ajouter/modifier une activité
     AlertDialog(
