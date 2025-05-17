@@ -61,7 +61,7 @@ class ParticipantRepository(
                     payload = gson.toJson(request)
                 )
             )
-            dao.insertParticipant(
+            val localId = dao.insertParticipant(
                 Participant(
                     participant_id = 0,
                     nom = request.nom,
@@ -73,6 +73,7 @@ class ParticipantRepository(
                     participation_max_semaine = request.participation_max_semaine
                 )
             )
+            saveLocalJoins(localId.toInt(), request)
         }
     }
 
@@ -100,6 +101,9 @@ class ParticipantRepository(
                     participation_max_semaine = request.participation_max_semaine
                 )
             )
+
+            cleanLocalJoins(id)
+            saveLocalJoins(id, request)
         }
     }
 
@@ -154,40 +158,45 @@ class ParticipantRepository(
             )
         )
 
-        participantPrefAlimDao.deleteAllPreferencesAlimentairesForParticipant(dto.participant_id)
-        participantAllergiesDao.deleteAllergiesForParticipant(dto.participant_id)
-        participantModesTransportDao.deleteAllForParticipant(dto.participant_id)
-        participantLanguesDao.deleteAllForParticipant(dto.participant_id)
-        participantDisponibilitesDao.clearDisponibilitesForParticipant(dto.participant_id)
-        participantIncompatibilitesDao.clearIncompatibilites(dto.participant_id)
-        participantPreferencesDao.clearPreferences(dto.participant_id)
-        activitesPasseesDao.deleteAllActivitesPasseesForParticipant(dto.participant_id)
+        cleanLocalJoins(dto.participant_id)
+        saveLocalJoins(dto.participant_id, ParticipantRequest(
+            nom = dto.nom,
+            budget = dto.budget,
+            distance = dto.distance,
+            temps_libre = dto.temps_libre,
+            niveau_energie = dto.niveau_energie,
+            age = dto.age,
+            participation_max_semaine = dto.participation_max_semaine,
+            pref_alimentaires = dto.pref_alimentaires.orEmpty(),
+            allergies = dto.allergies.orEmpty(),
+            modes_transport = dto.modes_transport.orEmpty(),
+            langues = dto.langues.orEmpty(),
+            disponibilites = dto.disponibilites.orEmpty(),
+            incompatibles = dto.incompatibles.orEmpty(),
+            preferences = dto.preferences.orEmpty(),
+            activites_passees = dto.activites_passees.orEmpty()
+        ))
+    }
 
-        dto.pref_alimentaires.orEmpty().forEach { pid ->
-            participantPrefAlimDao.insert(ParticipantPreferencesAlimentaires(dto.participant_id, pid))
-        }
-        dto.allergies.orEmpty().forEach { aid ->
-            participantAllergiesDao.insert(ParticipantAllergies(dto.participant_id, aid))
-        }
-        dto.modes_transport.orEmpty().forEach { mid ->
-            participantModesTransportDao.insert(ParticipantModesTransport(dto.participant_id, mid))
-        }
-        dto.langues.orEmpty().forEach { lid ->
-            participantLanguesDao.insert(ParticipantLangues(dto.participant_id, lid))
-        }
-        dto.disponibilites.orEmpty().forEach { jour ->
-            val jourEnum = JourSemaine.valueOf(jour.lowercase())
-            participantDisponibilitesDao.insert(ParticipantDisponibilites(dto.participant_id, jourEnum))
-        }
-        dto.incompatibles.orEmpty().forEach { p2 ->
-            if (p2 != dto.participant_id)
-                participantIncompatibilitesDao.insert(ParticipantIncompatibilites(dto.participant_id, p2))
-        }
-        dto.preferences.orEmpty().forEach { actId ->
-            participantPreferencesDao.insert(ParticipantPreferences(dto.participant_id, actId))
-        }
-        dto.activites_passees.orEmpty().forEach { actId ->
-            activitesPasseesDao.insert(ActivitesPassees(dto.participant_id, actId))
-        }
+    private suspend fun cleanLocalJoins(id: Int) {
+        participantPrefAlimDao.deleteAllPreferencesAlimentairesForParticipant(id)
+        participantAllergiesDao.deleteAllergiesForParticipant(id)
+        participantModesTransportDao.deleteAllForParticipant(id)
+        participantLanguesDao.deleteAllForParticipant(id)
+        participantDisponibilitesDao.clearDisponibilitesForParticipant(id)
+        participantIncompatibilitesDao.clearIncompatibilites(id)
+        participantPreferencesDao.clearPreferences(id)
+        activitesPasseesDao.deleteAllActivitesPasseesForParticipant(id)
+    }
+
+    private suspend fun saveLocalJoins(id: Int, req: ParticipantRequest) {
+        req.pref_alimentaires.orEmpty().forEach { participantPrefAlimDao.insert(ParticipantPreferencesAlimentaires(id, it)) }
+        req.allergies.orEmpty().forEach { participantAllergiesDao.insert(ParticipantAllergies(id, it)) }
+        req.modes_transport.orEmpty().forEach { participantModesTransportDao.insert(ParticipantModesTransport(id, it)) }
+        req.langues.orEmpty().forEach { participantLanguesDao.insert(ParticipantLangues(id, it)) }
+        req.disponibilites.orEmpty().forEach { participantDisponibilitesDao.insert(ParticipantDisponibilites(id, JourSemaine.valueOf(it.lowercase()))) }
+        req.incompatibles.orEmpty().forEach { if (it != id) participantIncompatibilitesDao.insert(ParticipantIncompatibilites(id, it)) }
+        req.preferences.orEmpty().forEach { participantPreferencesDao.insert(ParticipantPreferences(id, it)) }
+        req.activites_passees.orEmpty().forEach { activitesPasseesDao.insert(ActivitesPassees(id, it)) }
     }
 }

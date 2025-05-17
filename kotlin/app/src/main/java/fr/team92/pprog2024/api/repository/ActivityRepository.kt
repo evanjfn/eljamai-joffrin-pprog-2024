@@ -54,7 +54,7 @@ class ActivityRepository(
                     payload = gson.toJson(request)
                 )
             )
-            dao.insertActivite(
+            val localId = dao.insertActivite(
                 Activite(
                     activite_id = 0,
                     nom = request.nom,
@@ -69,6 +69,7 @@ class ActivityRepository(
                     age_min = request.age_min
                 )
             )
+            saveLocalJoins(localId.toInt(), request)
         }
     }
 
@@ -99,6 +100,9 @@ class ActivityRepository(
                     age_min = request.age_min
                 )
             )
+            // On refresh les jointures
+            cleanLocalJoins(id)
+            saveLocalJoins(id, request)
         }
     }
 
@@ -157,27 +161,54 @@ class ActivityRepository(
             )
         )
 
-        activiteLanguesDao.clearLangues(dto.activite_id)
-        activiteRegimesDao.clearRegimes(dto.activite_id)
-        activiteAllergiesDao.clearAllergies(dto.activite_id)
-        activiteModesTransportDao.clearModesTransport(dto.activite_id)
-        activiteCreneauxDao.clearCreneaux(dto.activite_id)
+        cleanLocalJoins(dto.activite_id)
 
-        dto.langues.orEmpty().forEach { langId ->
-            activiteLanguesDao.insert(ActiviteLangues(dto.activite_id, langId))
+        saveLocalJoins(dto.activite_id, ActivityRequest(
+            nom = dto.nom,
+            prix = dto.prix,
+            priorite = dto.priorite,
+            duree = dto.duree,
+            intensite = dto.intensite,
+            lieu = dto.lieu,
+            energie_min = dto.energie_min,
+            distance_moyenne = dto.distance_moyenne,
+            participation_max_pers = dto.participation_max_pers,
+            age_min = dto.age_min,
+            langues = dto.langues.orEmpty(),
+            regimes = dto.regimes.orEmpty(),
+            allergies = dto.allergies.orEmpty(),
+            modes_transport = dto.modes_transport.orEmpty(),
+            creneaux = dto.creneaux.orEmpty()
+        ))
+    }
+
+    private suspend fun cleanLocalJoins(activiteId: Int) {
+        activiteLanguesDao.clearLangues(activiteId)
+        activiteRegimesDao.clearRegimes(activiteId)
+        activiteAllergiesDao.clearAllergies(activiteId)
+        activiteModesTransportDao.clearModesTransport(activiteId)
+        activiteCreneauxDao.clearCreneaux(activiteId)
+    }
+
+    private suspend fun saveLocalJoins(
+        activiteId: Int,
+        request: ActivityRequest
+    ) {
+        request.langues.orEmpty().forEach { langId ->
+            activiteLanguesDao.insert(ActiviteLangues(activiteId, langId))
         }
-        dto.regimes.orEmpty().forEach { regId ->
-            activiteRegimesDao.insert(ActiviteRegimes(dto.activite_id, regId))
+        request.regimes.orEmpty().forEach { regId ->
+            activiteRegimesDao.insert(ActiviteRegimes(activiteId, regId))
         }
-        dto.allergies.orEmpty().forEach { allId ->
-            activiteAllergiesDao.insert(ActiviteAllergies(dto.activite_id, allId))
+        request.allergies.orEmpty().forEach { allId ->
+            activiteAllergiesDao.insert(ActiviteAllergies(activiteId, allId))
         }
-        dto.modes_transport.orEmpty().forEach { modeId ->
-            activiteModesTransportDao.insert(ActiviteModesTransport(dto.activite_id, modeId))
+        request.modes_transport.orEmpty().forEach { modeId ->
+            activiteModesTransportDao.insert(ActiviteModesTransport(activiteId, modeId))
         }
-        dto.creneaux.orEmpty().forEach { jour ->
+        request.creneaux.orEmpty().forEach { jour ->
             val jourEnum = JourSemaine.valueOf(jour.lowercase())
-            activiteCreneauxDao.insert(ActiviteCreneaux(dto.activite_id, jourEnum))
+            activiteCreneauxDao.insert(ActiviteCreneaux(activiteId, jourEnum))
         }
     }
 }
