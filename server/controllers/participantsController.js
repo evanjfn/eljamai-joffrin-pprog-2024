@@ -11,10 +11,36 @@ const pool = require("../config/db");
 const getAllParticipants = async (req, res) => {
     try {
         const result = await pool.query(
-            `SELECT participant_id, nom, budget, distance, temps_libre,
-                    niveau_energie, age, participation_max_semaine
-             FROM Participant
-             WHERE deleted_at IS NULL`
+            `SELECT
+                p.participant_id,
+                p.nom,
+                p.budget,
+                p.distance,
+                p.temps_libre,
+                p.niveau_energie,
+                p.age,
+                p.participation_max_semaine,
+                COALESCE(json_agg(DISTINCT d.jour) FILTER (WHERE d.jour IS NOT NULL), '[]') AS disponibilites,
+                COALESCE(json_agg(DISTINCT pi.p2_id) FILTER (WHERE pi.p2_id IS NOT NULL), '[]') AS incompatibles,
+                COALESCE(json_agg(DISTINCT pra.regime_id) FILTER (WHERE pra.regime_id IS NOT NULL), '[]') AS pref_alimentaires,
+                COALESCE(json_agg(DISTINCT pa.allergie_id) FILTER (WHERE pa.allergie_id IS NOT NULL), '[]') AS allergies,
+                COALESCE(json_agg(DISTINCT pmt.mode_transport_id)
+                      FILTER (WHERE pmt.mode_transport_id IS NOT NULL), '[]') AS modes_transport,
+                COALESCE(json_agg(DISTINCT pl.langue_id) FILTER (WHERE pl.langue_id IS NOT NULL), '[]') AS langues,
+                COALESCE(json_agg(DISTINCT pp.activite_id) FILTER (WHERE pp.activite_id IS NOT NULL), '[]') AS preferences,
+                COALESCE(json_agg(DISTINCT ap.activite_id) FILTER (WHERE ap.activite_id IS NOT NULL), '[]') AS activites_passees,
+                p.updated_at AS "updatedAt"
+            FROM Participant p
+            LEFT JOIN ParticipantDisponibilites d ON p.participant_id = d.participant_id
+            LEFT JOIN ParticipantIncompatibilites pi ON p.participant_id = pi.p1_id
+            LEFT JOIN ParticipantPreferencesAlimentaires pra ON p.participant_id = pra.participant_id
+            LEFT JOIN ParticipantAllergies pa ON p.participant_id = pa.participant_id
+            LEFT JOIN ParticipantModesTransport pmt ON p.participant_id = pmt.participant_id
+            LEFT JOIN ParticipantLangues pl ON p.participant_id = pl.participant_id
+            LEFT JOIN ParticipantPreferences pp ON p.participant_id = pp.participant_id
+            LEFT JOIN ActivitesPassees ap ON p.participant_id = ap.participant_id
+            WHERE p.deleted_at IS NULL
+            GROUP BY p.participant_id`
         );
         res.json(result.rows);
     } catch (err) {
@@ -30,10 +56,36 @@ const getParticipantById = async (req, res) => {
     const { id } = req.params;
     try {
         const result = await pool.query(
-            `SELECT participant_id, nom, budget, distance, temps_libre,
-                    niveau_energie, age, participation_max_semaine
-             FROM Participant
-             WHERE participant_id = $1 AND deleted_at IS NULL`,
+            `SELECT
+                p.participant_id,
+                p.nom,
+                p.budget,
+                p.distance,
+                p.temps_libre,
+                p.niveau_energie,
+                p.age,
+                p.participation_max_semaine,
+                COALESCE(json_agg(DISTINCT d.jour) FILTER (WHERE d.jour IS NOT NULL), '[]') AS disponibilites,
+                COALESCE(json_agg(DISTINCT pi.p2_id) FILTER (WHERE pi.p2_id IS NOT NULL), '[]') AS incompatibles,
+                COALESCE(json_agg(DISTINCT pra.regime_id) FILTER (WHERE pra.regime_id IS NOT NULL), '[]') AS pref_alimentaires,
+                COALESCE(json_agg(DISTINCT pa.allergie_id) FILTER (WHERE pa.allergie_id IS NOT NULL), '[]') AS allergies,
+                COALESCE(json_agg(DISTINCT pmt.mode_transport_id)
+                      FILTER (WHERE pmt.mode_transport_id IS NOT NULL), '[]') AS modes_transport,
+                COALESCE(json_agg(DISTINCT pl.langue_id) FILTER (WHERE pl.langue_id IS NOT NULL), '[]') AS langues,
+                COALESCE(json_agg(DISTINCT pp.activite_id) FILTER (WHERE pp.activite_id IS NOT NULL), '[]') AS preferences,
+                COALESCE(json_agg(DISTINCT ap.activite_id) FILTER (WHERE ap.activite_id IS NOT NULL), '[]') AS activites_passees,
+                p.updated_at AS "updatedAt"
+            FROM Participant p
+            LEFT JOIN ParticipantDisponibilites d ON p.participant_id = d.participant_id
+            LEFT JOIN ParticipantIncompatibilites pi ON p.participant_id = pi.p1_id
+            LEFT JOIN ParticipantPreferencesAlimentaires pra ON p.participant_id = pra.participant_id
+            LEFT JOIN ParticipantAllergies pa ON p.participant_id = pa.participant_id
+            LEFT JOIN ParticipantModesTransport pmt ON p.participant_id = pmt.participant_id
+            LEFT JOIN ParticipantLangues pl ON p.participant_id = pl.participant_id
+            LEFT JOIN ParticipantPreferences pp ON p.participant_id = pp.participant_id
+            LEFT JOIN ActivitesPassees ap ON p.participant_id = ap.participant_id
+            WHERE p.participant_id = $1 AND p.deleted_at IS NULL
+            GROUP BY p.participant_id`,
             [id]
         );
         if (result.rows.length === 0) return res.status(404).send("Participant non trouvé");
