@@ -47,28 +47,12 @@ fun MainScreen(messages: MutableList<String>) {
         ) {
             composable(Screen.Console.route) { ConsoleScreen(messages) }
             composable(Screen.Participants.route) {
-                ParticipantManagementScreen(
-                    onNavigateToRegimeManagement = { navController.navigate(Screen.Regimes.route) },
-                    onNavigateToAllergieManagement = { navController.navigate(Screen.Allergies.route) },
-                    onNavigateToLangueManagement = { navController.navigate(Screen.Langues.route) },
-                    onNavigateToModeTransportManagement = { navController.navigate(Screen.ModesTransport.route) }
-                )
+                ParticipantManagementScreen()
             }
             composable(Screen.Activities.route) {
-                ActivitiesScreen(
-                    onNavigateToRegimeManagement = { navController.navigate(Screen.Regimes.route) },
-                    onNavigateToAllergieManagement = { navController.navigate(Screen.Allergies.route) },
-                    onNavigateToLangueManagement = { navController.navigate(Screen.Langues.route) },
-                    onNavigateToModeTransportManagement = { navController.navigate(Screen.ModesTransport.route) }
-                )
+                ActivitiesScreen()
             }
             composable(Screen.Recommendation.route) {RecommendationScreen()}
-
-            // Écrans non affichés mais accessibles par navigation
-            composable(Screen.Allergies.route) { AllergieManagementScreen() }
-            composable(Screen.Regimes.route) { RegimeManagementScreen() }
-            composable(Screen.Langues.route) { LangueManagementScreen() }
-            composable(Screen.ModesTransport.route) { ModeTransportManagementScreen() }
         }
     }
 }

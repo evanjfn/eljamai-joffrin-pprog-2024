@@ -66,11 +66,7 @@ import fr.team92.pprog2024.viewmodel.bdd.joins.ParticipantPreferencesViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ParticipantManagementScreen(
-    viewModel: ParticipantViewModel = viewModel(),
-    onNavigateToRegimeManagement: () -> Unit = {},
-    onNavigateToAllergieManagement: () -> Unit = {},
-    onNavigateToLangueManagement: () -> Unit = {},
-    onNavigateToModeTransportManagement: () -> Unit = {}
+    viewModel: ParticipantViewModel = viewModel()
 ) {
     // Participants
     val participants by viewModel.participants.observeAsState(emptyList())
@@ -104,6 +100,11 @@ fun ParticipantManagementScreen(
     // Variables pour le formulaire d'ajout / modif
     var showDialog by remember { mutableStateOf(false) }
     var selectedParticipant by remember { mutableStateOf<Participant?>(null) }
+
+    var showAllergieDialog by remember { mutableStateOf(false) }
+    var showLangueDialog by remember { mutableStateOf(false) }
+    var showRegimeDialog by remember { mutableStateOf(false) }
+    var showModeTransportDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Gérer les participants") }) },
@@ -166,16 +167,37 @@ fun ParticipantManagementScreen(
                 }
                 showDialog = false
             },
-            onManageRegimes = onNavigateToRegimeManagement,
-            onManageAllergies = onNavigateToAllergieManagement,
-            onManageLangues = onNavigateToLangueManagement,
-            onManageModeTransport = onNavigateToModeTransportManagement,
+            onManageRegimes = { showRegimeDialog = true },
+            onManageAllergies = { showAllergieDialog = true },
+            onManageLangues = { showLangueDialog = true },
+            onManageModeTransport = { showModeTransportDialog = true },
             availableParticipants = participants,
             availableActivities = activites,
             availableRegimes = regimeList,
             availableAllergies = allergiesList,
             availableModesTransport = modesTransportList,
             availableLangues = langueList
+        )
+    }
+
+    if (showAllergieDialog) {
+        AllergieManagementScreen(
+            onDismiss = { showAllergieDialog = false }
+        )
+    }
+    if (showRegimeDialog) {
+        RegimeManagementScreen(
+            onDismiss = { showRegimeDialog = false }
+        )
+    }
+    if (showLangueDialog) {
+        LangueManagementScreen(
+            onDismiss = { showLangueDialog = false }
+        )
+    }
+    if (showModeTransportDialog) {
+        ModeTransportManagementScreen(
+            onDismiss = { showModeTransportDialog = false }
         )
     }
 }

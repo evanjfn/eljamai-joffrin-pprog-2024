@@ -1,9 +1,6 @@
 package fr.team92.pprog2024.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -18,76 +15,73 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.team92.pprog2024.data.entities.Allergie
 import fr.team92.pprog2024.viewmodel.bdd.AllergieViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AllergieManagementScreen(
-    viewModel: AllergieViewModel = viewModel()
+    viewModel: AllergieViewModel = viewModel(),
+    onDismiss: () -> Unit
 ) {
     val allergies by viewModel.allergies.observeAsState(emptyList())
-    var showDialog by rememberSaveable { mutableStateOf(false) }
+    var showEditDialog by rememberSaveable { mutableStateOf(false) }
     var allergieName by rememberSaveable { mutableStateOf("") }
     var editingAllergie by rememberSaveable { mutableStateOf<Allergie?>(null) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(title = { Text("Gérer les allergies") })
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = {
-                allergieName = ""
-                editingAllergie = null
-                showDialog = true
-            }) {
-                Icon(Icons.Filled.Add, contentDescription = "Ajouter")
-            }
-        }
-    ) { padding ->
-        LazyColumn(modifier = Modifier.padding(padding)) {
-            items(allergies) { allergie ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(text = allergie.nom)
-                    Row {
-                        IconButton(onClick = {
-                            allergieName = allergie.nom
-                            editingAllergie = allergie
-                            showDialog = true
-                        }) {
-                            Icon(Icons.Filled.Edit, contentDescription = "Modifier")
-                        }
-                        IconButton(onClick = {
-                            viewModel.deleteAllergie(allergie)
-                        }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Supprimer")
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Gérer les allergies") },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                LazyColumn(modifier = Modifier.weight(1f)) {
+                    items(allergies) { allergie ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(allergie.nom)
+                            Row {
+                                IconButton(onClick = {
+                                    editingAllergie = allergie
+                                    allergieName = allergie.nom
+                                    showEditDialog = true
+                                }) {
+                                    Icon(Icons.Filled.Edit, contentDescription = "Modifier")
+                                }
+                                IconButton(onClick = { viewModel.deleteAllergie(allergie) }) {
+                                    Icon(Icons.Filled.Delete, contentDescription = "Supprimer")
+                                }
+                            }
                         }
                     }
                 }
+                Spacer(modifier = Modifier.height(8.dp))
+                FloatingActionButton(onClick = {
+                    editingAllergie = null
+                    allergieName = ""
+                    showEditDialog = true
+                }) {
+                    Icon(Icons.Filled.Add, contentDescription = "Ajouter")
+                }
             }
+        },
+        confirmButton = {
+            Button(onClick = onDismiss) { Text("Fermer") }
         }
-    }
+    )
 
-    if (showDialog) {
+    if (showEditDialog) {
         AlertDialog(
-            onDismissRequest = { showDialog = false },
+            onDismissRequest = { showEditDialog = false },
             title = { Text(if (editingAllergie == null) "Ajouter une allergie" else "Modifier une allergie") },
             text = {
                 OutlinedTextField(
@@ -105,12 +99,14 @@ fun AllergieManagementScreen(
                         } else {
                             viewModel.updateAllergie(editingAllergie!!.copy(nom = allergieName))
                         }
-                        showDialog = false
+                        showEditDialog = false
                     }
                 }) { Text("Enregistrer") }
             },
             dismissButton = {
-                OutlinedButton(onClick = { showDialog = false }) { Text("Annuler") }
+                OutlinedButton(onClick = { showEditDialog = false }) {
+                    Text("Annuler")
+                }
             }
         )
     }
