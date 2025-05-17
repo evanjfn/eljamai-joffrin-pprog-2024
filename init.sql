@@ -59,7 +59,7 @@ $$ LANGUAGE plpgsql;
 -- Participants
 CREATE TABLE Participant (
     participant_id SERIAL PRIMARY KEY,
-    nom TEXT NOT NULL UNIQUE,
+    nom TEXT NOT NULL,
     budget INT NOT NULL CHECK (budget >= 0),
     distance INT NOT NULL CHECK (distance >= 0),
     temps_libre INT NOT NULL CHECK (temps_libre >= 0),
@@ -77,7 +77,7 @@ FOR EACH ROW EXECUTE PROCEDURE trg_set_updated_at();
 -- Liste des régimes possibles (vegetarien, sans gluten, ...)
 CREATE TABLE Regime (
     regime_id SERIAL PRIMARY KEY,
-    nom TEXT NOT NULL UNIQUE,
+    nom TEXT NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     deleted_at TIMESTAMPTZ NULL
 );
@@ -89,7 +89,7 @@ FOR EACH ROW EXECUTE PROCEDURE trg_set_updated_at();
 -- Liste des allergies alimentaires possibles (gluten, lactose, ...)
 CREATE TABLE Allergie (
     allergie_id SERIAL PRIMARY KEY,
-    nom TEXT NOT NULL UNIQUE,
+    nom TEXT NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     deleted_at TIMESTAMPTZ NULL
 );
@@ -101,7 +101,7 @@ FOR EACH ROW EXECUTE PROCEDURE trg_set_updated_at();
 -- Liste des modes de transport possibles (voiture, vélo, ...)
 CREATE TABLE ModeTransport (
     mode_transport_id SERIAL PRIMARY KEY,
-    nom TEXT NOT NULL UNIQUE,
+    nom TEXT NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     deleted_at TIMESTAMPTZ NULL
 );
@@ -113,7 +113,7 @@ FOR EACH ROW EXECUTE PROCEDURE trg_set_updated_at();
 -- Liste des langues parlées possibles (français, anglais, ...)
 CREATE TABLE Langue (
     langue_id SERIAL PRIMARY KEY,
-    nom TEXT NOT NULL UNIQUE,
+    nom TEXT NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     deleted_at TIMESTAMPTZ NULL
 );
@@ -125,7 +125,7 @@ FOR EACH ROW EXECUTE PROCEDURE trg_set_updated_at();
 -- Activités
 CREATE TABLE Activite (
     activite_id SERIAL PRIMARY KEY,
-    nom TEXT NOT NULL UNIQUE,
+    nom TEXT NOT NULL,
     prix INT NOT NULL CHECK (prix >= 0),
     priorite INT NOT NULL CHECK (priorite >= 0),
     duree INT NOT NULL CHECK (duree >= 0),
