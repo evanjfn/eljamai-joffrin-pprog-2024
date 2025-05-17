@@ -2,8 +2,7 @@ package fr.team92.pprog2024.api.repository
 
 import com.google.gson.Gson
 import fr.team92.pprog2024.api.ModesTransportApi
-import fr.team92.pprog2024.api.request.CreateModeTransportRequest
-import fr.team92.pprog2024.api.request.UpdateModeTransportRequest
+import fr.team92.pprog2024.api.request.ModeTransportRequest
 import fr.team92.pprog2024.data.dao.ModeTransportDao
 import fr.team92.pprog2024.data.dao.PendingOpDao
 import fr.team92.pprog2024.data.entities.ModeTransport
@@ -27,7 +26,7 @@ class ModeTransportRepository(
 
     // On essaye de push direct sinon on met en attente
     suspend fun add(nom: String) {
-        val req = CreateModeTransportRequest(nom)
+        val req = ModeTransportRequest(nom)
         try {
             val dto = api.create(req)
             dao.insertModeTransport(ModeTransport(dto.mode_transport_id, dto.nom))
@@ -44,7 +43,7 @@ class ModeTransportRepository(
     }
 
     suspend fun update(mode: ModeTransport) {
-        val req = UpdateModeTransportRequest(mode.nom)
+        val req = ModeTransportRequest(mode.nom)
         try {
             val dto = api.update(mode.mode_transport_id, req)
             dao.insertModeTransport(ModeTransport(dto.mode_transport_id, dto.nom))
@@ -82,12 +81,12 @@ class ModeTransportRepository(
             try {
                 when (op.opType) {
                     OpType.CREATE -> {
-                        val req = gson.fromJson(op.payload, CreateModeTransportRequest::class.java)
+                        val req = gson.fromJson(op.payload, ModeTransportRequest::class.java)
                         val dto = api.create(req)
                         dao.insertModeTransport(ModeTransport(dto.mode_transport_id, dto.nom))
                     }
                     OpType.UPDATE -> {
-                        val req = gson.fromJson(op.payload, UpdateModeTransportRequest::class.java)
+                        val req = gson.fromJson(op.payload, ModeTransportRequest::class.java)
                         api.update(op.entityId!!, req)
                     }
                     OpType.DELETE -> {

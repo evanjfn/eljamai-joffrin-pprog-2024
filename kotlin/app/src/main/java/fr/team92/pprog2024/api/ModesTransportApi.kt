@@ -1,8 +1,7 @@
 package fr.team92.pprog2024.api
 
 import fr.team92.pprog2024.api.dto.ModeTransportDto
-import fr.team92.pprog2024.api.request.CreateModeTransportRequest
-import fr.team92.pprog2024.api.request.UpdateModeTransportRequest
+import fr.team92.pprog2024.api.request.ModeTransportRequest
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -15,12 +14,12 @@ interface ModesTransportApi {
     suspend fun getAll(): List<ModeTransportDto>
 
     @POST("modesTransport")
-    suspend fun create(@Body req: CreateModeTransportRequest): ModeTransportDto
+    suspend fun create(@Body req: ModeTransportRequest): ModeTransportDto
 
     @PUT("modesTransport/{id}")
     suspend fun update(
         @Path("id") id: Int,
-        @Body req: UpdateModeTransportRequest
+        @Body req: ModeTransportRequest
     ): ModeTransportDto
 
     @DELETE("modesTransport/{id}")

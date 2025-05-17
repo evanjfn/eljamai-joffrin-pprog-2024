@@ -32,16 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import fr.team92.pprog2024.api.request.ParticipantRequest
 import fr.team92.pprog2024.data.entities.Participant
-import fr.team92.pprog2024.data.entities.joins.ActivitesPassees
-import fr.team92.pprog2024.data.entities.joins.ParticipantAllergies
-import fr.team92.pprog2024.data.entities.joins.ParticipantDisponibilites
-import fr.team92.pprog2024.data.entities.joins.ParticipantIncompatibilites
-import fr.team92.pprog2024.data.entities.joins.ParticipantLangues
-import fr.team92.pprog2024.data.entities.joins.ParticipantModesTransport
-import fr.team92.pprog2024.data.entities.joins.ParticipantPreferences
-import fr.team92.pprog2024.data.entities.joins.ParticipantPreferencesAlimentaires
-import fr.team92.pprog2024.ui.components.ParticipantFormData
 import fr.team92.pprog2024.ui.components.ParticipantFormDialog
 import fr.team92.pprog2024.viewmodel.bdd.ActiviteViewModel
 import fr.team92.pprog2024.viewmodel.bdd.AllergieViewModel
@@ -109,16 +101,6 @@ fun ParticipantManagementScreen(
     val regimeList by regimeViewModel.regimes.observeAsState(emptyList())
     val regimeMap = regimeList.associate { it.regime_id to it.nom }
 
-    // Les ViewModel de jointures
-    val dispoVM: ParticipantDisponibilitesViewModel = viewModel()
-    val incompatibilitesVM: ParticipantIncompatibilitesViewModel = viewModel()
-    val preferencesVM: ParticipantPreferencesViewModel = viewModel()
-    val prefAlimVM: ParticipantPreferencesAlimentairesViewModel = viewModel()
-    val allergiesVM: ParticipantAllergiesViewModel = viewModel()
-    val modesTransportVM: ParticipantModesTransportViewModel = viewModel()
-    val languesVM: ParticipantLanguesViewModel = viewModel()
-    val activitesPasseesVM: ActivitesPasseesViewModel = viewModel()
-
     // Variables pour le formulaire d'ajout / modif
     var showDialog by remember { mutableStateOf(false) }
     var selectedParticipant by remember { mutableStateOf<Participant?>(null) }
@@ -146,7 +128,7 @@ fun ParticipantManagementScreen(
                     langueMap = langueMap,
                     regimeMap = regimeMap,
                     onEdit = { selectedParticipant = it; showDialog = true },
-                    onDelete = { viewModel.deleteParticipant(it) }
+                    onDelete = { viewModel.deleteParticipant(it.participant_id) }
                 )
             }
         }
@@ -158,26 +140,30 @@ fun ParticipantManagementScreen(
             participant = selectedParticipant,
             onDismiss = { showDialog = false },
             onSave = { participantData ->
+                val req = ParticipantRequest(
+                    nom = participantData.participant.nom,
+                    budget = participantData.participant.budget,
+                    distance = participantData.participant.distance,
+                    temps_libre = participantData.participant.temps_libre,
+                    niveau_energie = participantData.participant.niveau_energie.name.lowercase(),
+                    age = participantData.participant.age,
+                    participation_max_semaine = participantData.participant.participation_max_semaine,
+                    pref_alimentaires = participantData.preferencesAlimentaires,
+                    allergies = participantData.allergies,
+                    modes_transport = participantData.modesTransport,
+                    langues = participantData.langues,
+                    disponibilites = participantData.disponibilites.map { it.name.lowercase() },
+                    incompatibles = participantData.incompatibilites,
+                    preferences = participantData.preferences,
+                    activites_passees = participantData.activitesPassees
+                )
                 if (selectedParticipant == null) {
-                    var newId = -1
-                    viewModel.addParticipant(participantData.participant) { id ->
-                        val pid = id.toInt()
-
-                        insertAllJoins(pid, participantData, dispoVM, incompatibilitesVM,
-                            preferencesVM, prefAlimVM, allergiesVM, modesTransportVM, languesVM, activitesPasseesVM)
-                    }
+                    // Création
+                    viewModel.addParticipant(req)
                 } else {
-                    val pid = participantData.participant.participant_id
-                    viewModel.updateParticipant(participantData.participant)
-                    participantData.participant.participant_id
-
-                    deleteAllJoins(pid,
-                        dispoVM, incompatibilitesVM, preferencesVM, prefAlimVM, allergiesVM, modesTransportVM, languesVM, activitesPasseesVM)
-                    insertAllJoins(pid, participantData, dispoVM, incompatibilitesVM,
-                        preferencesVM, prefAlimVM, allergiesVM, modesTransportVM, languesVM, activitesPasseesVM)
+                    // Mis eà jour
+                    viewModel.updateParticipant(participantData.participant.participant_id, req)
                 }
-
-
                 showDialog = false
             },
             onManageRegimes = onNavigateToRegimeManagement,
@@ -193,52 +179,6 @@ fun ParticipantManagementScreen(
         )
     }
 }
-
-private fun insertAllJoins(pid: Int, data: ParticipantFormData, dispoVM: ParticipantDisponibilitesViewModel, incompatibilitesVM: ParticipantIncompatibilitesViewModel,
-                           preferencesVM: ParticipantPreferencesViewModel, prefAlimVM: ParticipantPreferencesAlimentairesViewModel,
-                           allergiesVM: ParticipantAllergiesViewModel, modesTransportVM: ParticipantModesTransportViewModel,
-                           languesVM: ParticipantLanguesViewModel, activitesPasseesVM: ActivitesPasseesViewModel) {
-    data.disponibilites.forEach {
-        dispoVM.addDisponibilite(ParticipantDisponibilites(pid, it))
-    }
-    data.incompatibilites.forEach {
-        incompatibilitesVM.addIncompatibilite(ParticipantIncompatibilites(pid, it))
-    }
-    data.preferences.forEach {
-        preferencesVM.addPreference(ParticipantPreferences(pid, it))
-    }
-    data.preferencesAlimentaires.forEach {
-        prefAlimVM.addPreferenceAlimentaire(ParticipantPreferencesAlimentaires(pid, it))
-    }
-    data.allergies.forEach {
-        allergiesVM.addAllergy(ParticipantAllergies(pid, it))
-    }
-    data.modesTransport.forEach {
-        modesTransportVM.addModeTransport(ParticipantModesTransport(pid, it))
-    }
-    data.langues.forEach {
-        languesVM.addLangue(ParticipantLangues(pid, it))
-    }
-    data.activitesPassees.forEach {
-        activitesPasseesVM.addActivitePassee(ActivitesPassees(pid, it))
-    }
-}
-
-private fun deleteAllJoins(pid: Int,
-                           dispoVM: ParticipantDisponibilitesViewModel, incompatibilitesVM: ParticipantIncompatibilitesViewModel,
-                           preferencesVM: ParticipantPreferencesViewModel, prefAlimVM: ParticipantPreferencesAlimentairesViewModel,
-                           allergiesVM: ParticipantAllergiesViewModel, modesTransportVM: ParticipantModesTransportViewModel,
-                           languesVM: ParticipantLanguesViewModel, activitesPasseesVM: ActivitesPasseesViewModel) {
-    dispoVM.clearDisponibilites(pid)
-    incompatibilitesVM.clearIncompatibilites(pid)
-    preferencesVM.clearPreferences(pid)
-    prefAlimVM.clearPreferencesAlimentaires(pid)
-    allergiesVM.clearAllergies(pid)
-    modesTransportVM.clearModesTransport(pid)
-    languesVM.clearLangues(pid)
-    activitesPasseesVM.clearActivitesPassees(pid)
-}
-
 
 /**
  * Affiche les détails d'un participant.

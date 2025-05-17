@@ -1,8 +1,7 @@
 package fr.team92.pprog2024.api
 
 import fr.team92.pprog2024.api.dto.RegimeDto
-import fr.team92.pprog2024.api.request.CreateRegimeRequest
-import fr.team92.pprog2024.api.request.UpdateRegimeRequest
+import fr.team92.pprog2024.api.request.RegimeRequest
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -15,12 +14,12 @@ interface RegimesApi {
     suspend fun getAll(): List<RegimeDto>
 
     @POST("regimes")
-    suspend fun create(@Body req: CreateRegimeRequest): RegimeDto
+    suspend fun create(@Body req: RegimeRequest): RegimeDto
 
     @PUT("regimes/{id}")
     suspend fun update(
         @Path("id") id: Int,
-        @Body req: UpdateRegimeRequest
+        @Body req: RegimeRequest
     ): RegimeDto
 
     @DELETE("regimes/{id}")

@@ -3,14 +3,12 @@ package fr.team92.pprog2024.viewmodel.bdd
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import fr.team92.pprog2024.api.ActivitiesApi
 import fr.team92.pprog2024.api.repository.ActivityRepository
-import fr.team92.pprog2024.api.request.CreateActivityRequest
+import fr.team92.pprog2024.api.request.ActivityRequest
 import fr.team92.pprog2024.api.RetrofitBuilder
-import fr.team92.pprog2024.api.request.UpdateActivityRequest
 import fr.team92.pprog2024.data.AppDatabase
 import fr.team92.pprog2024.data.dao.ActiviteDao
 import fr.team92.pprog2024.data.dao.PendingOpDao
@@ -55,12 +53,12 @@ class ActiviteViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun addActivite(request: CreateActivityRequest) = viewModelScope.launch {
+    fun addActivite(request: ActivityRequest) = viewModelScope.launch {
         repo.add(request)
     }
 
-    fun updateActivite(activite: Activite) = viewModelScope.launch {
-        repo.update(activite)
+    fun updateActivite(id: Int, request: ActivityRequest) = viewModelScope.launch {
+        repo.update(id, request)
     }
 
     fun deleteActivite(id: Int) = viewModelScope.launch {

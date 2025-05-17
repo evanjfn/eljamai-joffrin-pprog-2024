@@ -1,8 +1,7 @@
 package fr.team92.pprog2024.api
 
 import fr.team92.pprog2024.api.dto.LangueDto
-import fr.team92.pprog2024.api.request.CreateLangueRequest
-import fr.team92.pprog2024.api.request.UpdateLangueRequest
+import fr.team92.pprog2024.api.request.LangueRequest
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -15,12 +14,12 @@ interface LanguesApi {
     suspend fun getAll(): List<LangueDto>
 
     @POST("langues")
-    suspend fun create(@Body req: CreateLangueRequest): LangueDto
+    suspend fun create(@Body req: LangueRequest): LangueDto
 
     @PUT("langues/{id}")
     suspend fun update(
         @Path("id") id: Int,
-        @Body req: UpdateLangueRequest
+        @Body req: LangueRequest
     ): LangueDto
 
     @DELETE("langues/{id}")

@@ -2,8 +2,7 @@ package fr.team92.pprog2024.api.repository
 
 import com.google.gson.Gson
 import fr.team92.pprog2024.api.AllergiesApi
-import fr.team92.pprog2024.api.request.CreateAllergieRequest
-import fr.team92.pprog2024.api.request.UpdateAllergieRequest
+import fr.team92.pprog2024.api.request.AllergieRequest
 import fr.team92.pprog2024.data.dao.AllergieDao
 import fr.team92.pprog2024.data.dao.PendingOpDao
 import fr.team92.pprog2024.data.entities.Allergie
@@ -27,7 +26,7 @@ class AllergieRepository(
 
     // On essaye de push direct sinon on met en attente
     suspend fun add(nom: String) {
-        val req = CreateAllergieRequest(nom)
+        val req = AllergieRequest(nom)
         try {
             val dto = api.create(req)
             dao.insertAllergie(Allergie(dto.allergie_id, dto.nom))
@@ -44,7 +43,7 @@ class AllergieRepository(
     }
 
     suspend fun update(allergie: Allergie) {
-        val req = UpdateAllergieRequest(allergie.nom)
+        val req = AllergieRequest(allergie.nom)
         try {
             val dto = api.update(allergie.allergie_id, req)
             dao.insertAllergie(Allergie(dto.allergie_id, dto.nom))
@@ -82,12 +81,12 @@ class AllergieRepository(
             try {
                 when (op.opType) {
                     OpType.CREATE -> {
-                        val req = gson.fromJson(op.payload, CreateAllergieRequest::class.java)
+                        val req = gson.fromJson(op.payload, AllergieRequest::class.java)
                         val dto = api.create(req)
                         dao.insertAllergie(Allergie(dto.allergie_id, dto.nom))
                     }
                     OpType.UPDATE -> {
-                        val req = gson.fromJson(op.payload, UpdateAllergieRequest::class.java)
+                        val req = gson.fromJson(op.payload, AllergieRequest::class.java)
                         api.update(op.entityId!!, req)
                     }
                     OpType.DELETE -> {

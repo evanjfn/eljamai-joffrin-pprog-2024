@@ -25,4 +25,5 @@ object RetrofitBuilder {
     val modesTransportApi: ModesTransportApi = retrofit.create(ModesTransportApi::class.java)
     val regimesApi: RegimesApi = retrofit.create(RegimesApi::class.java)
     val activitiesApi: ActivitiesApi = retrofit.create(ActivitiesApi::class.java)
+    val participantApi: ParticipantApi = retrofit.create(ParticipantApi::class.java)
 }

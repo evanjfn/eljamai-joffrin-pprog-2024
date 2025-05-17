@@ -3,8 +3,7 @@ package fr.team92.pprog2024.api.repository
 import com.google.gson.Gson
 import fr.team92.pprog2024.api.ActivitiesApi
 import fr.team92.pprog2024.api.dto.ActivityDto
-import fr.team92.pprog2024.api.request.CreateActivityRequest
-import fr.team92.pprog2024.api.request.UpdateActivityRequest
+import fr.team92.pprog2024.api.request.ActivityRequest
 import fr.team92.pprog2024.data.dao.ActiviteDao
 import fr.team92.pprog2024.data.dao.PendingOpDao
 import fr.team92.pprog2024.data.dao.joins.ActiviteAllergiesDao
@@ -43,7 +42,7 @@ class ActivityRepository(
         }
     }
 
-    suspend fun add(request: CreateActivityRequest) {
+    suspend fun add(request: ActivityRequest) {
         try {
             val dto = api.create(request)
             pullAll()
@@ -73,40 +72,33 @@ class ActivityRepository(
         }
     }
 
-    suspend fun update(activity: Activite) {
-        val request = UpdateActivityRequest(
-            nom = activity.nom,
-            prix = activity.prix,
-            priorite = activity.priorite,
-            duree = activity.duree,
-            intensite = activity.intensite.name.lowercase(),
-            lieu = activity.lieu.name.lowercase(),
-            energie_min = activity.energie_min.name.lowercase(),
-            distance_moyenne = activity.distance_moyenne,
-            participation_max_pers = activity.participation_max_pers,
-            age_min = activity.age_min,
-            langues = activiteLanguesDao.getLanguesForActivite(activity.activite_id)
-                .map { it.langue_id },
-            regimes = activiteRegimesDao.getByActivite(activity.activite_id).map { it.regime_id },
-            allergies = activiteAllergiesDao.getByActivite(activity.activite_id)
-                .map { it.allergie_id },
-            modes_transport = activiteModesTransportDao.getByActivite(activity.activite_id)
-                .map { it.mode_transport_id },
-            creneaux = activiteCreneauxDao.getByActivite(activity.activite_id)
-                .map { it.jour.name.lowercase() }
-        )
+    suspend fun update(id: Int, request: ActivityRequest) {
         try {
-            api.update(activity.activite_id, request)
+            api.update(id, request)
             pullAll()
         } catch (e: IOException) {
             opDao.insert(
                 PendingOp(
                     opType = OpType.UPDATE,
-                    entityId = activity.activite_id,
+                    entityId = id,
                     payload = gson.toJson(request)
                 )
             )
-            dao.insertActivite(activity)
+            dao.insertActivite(
+                Activite(
+                    activite_id = id,
+                    nom = request.nom,
+                    prix = request.prix,
+                    priorite = request.priorite,
+                    duree = request.duree,
+                    intensite = Intensite.valueOf(request.intensite.uppercase()),
+                    lieu = LieuActivite.valueOf(request.lieu.uppercase()),
+                    energie_min = NiveauEnergie.valueOf(request.energie_min.uppercase()),
+                    distance_moyenne = request.distance_moyenne,
+                    participation_max_pers = request.participation_max_pers,
+                    age_min = request.age_min
+                )
+            )
         }
     }
 
@@ -131,12 +123,12 @@ class ActivityRepository(
             try {
                 when (op.opType) {
                     OpType.CREATE -> {
-                        val req = gson.fromJson(op.payload, CreateActivityRequest::class.java)
+                        val req = gson.fromJson(op.payload, ActivityRequest::class.java)
                         val dto = api.create(req)
                         pullSingle(dto)
                     }
                     OpType.UPDATE -> {
-                        val req = gson.fromJson(op.payload, UpdateActivityRequest::class.java)
+                        val req = gson.fromJson(op.payload, ActivityRequest::class.java)
                         api.update(op.entityId!!, req)
                     }
                     OpType.DELETE -> {

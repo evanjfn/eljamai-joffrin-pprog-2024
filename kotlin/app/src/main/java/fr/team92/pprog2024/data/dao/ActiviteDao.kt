@@ -18,7 +18,7 @@ interface ActiviteDao {
     @Query("SELECT * FROM Activite")
     fun getAllActivites(): LiveData<List<Activite>>
 
-    @Query("SELECT * FROM Activite WHERE activite_id = :id LIMIT 1")
+    @Query("SELECT * FROM Activite WHERE activite_id = :id")
     suspend fun getById(id: Int): Activite?
 
     @Update

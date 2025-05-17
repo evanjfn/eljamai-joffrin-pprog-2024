@@ -8,7 +8,7 @@ import fr.team92.pprog2024.data.entities.enums.NiveauEnergie
 
 @Entity(tableName = "Activite")
 data class Activite(
-    @PrimaryKey(autoGenerate = true)
+    @PrimaryKey
     val activite_id: Int = 0,
     val nom: String,
     val prix: Int,

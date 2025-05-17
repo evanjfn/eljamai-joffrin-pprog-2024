@@ -57,6 +57,7 @@ dependencies {
     implementation(libs.logging.interceptor)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.gson)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.runtime.livedata)
     testImplementation(libs.junit)

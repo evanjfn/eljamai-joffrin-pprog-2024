@@ -16,8 +16,5 @@ data class ActivityDto(
     val regimes: List<Int>,
     val allergies: List<Int>,
     val modes_transport: List<Int>,
-    val creneaux: List<String>,
-    val updatedAt: String,
-    val deletedAt: String?,
-    val isDeleted: Boolean
+    val creneaux: List<String>
 )

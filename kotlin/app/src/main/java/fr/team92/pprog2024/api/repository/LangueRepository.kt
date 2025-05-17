@@ -2,8 +2,7 @@ package fr.team92.pprog2024.api.repository
 
 import com.google.gson.Gson
 import fr.team92.pprog2024.api.LanguesApi
-import fr.team92.pprog2024.api.request.CreateLangueRequest
-import fr.team92.pprog2024.api.request.UpdateLangueRequest
+import fr.team92.pprog2024.api.request.LangueRequest
 import fr.team92.pprog2024.data.dao.LangueDao
 import fr.team92.pprog2024.data.dao.PendingOpDao
 import fr.team92.pprog2024.data.entities.Langue
@@ -27,7 +26,7 @@ class LangueRepository(
 
     // On essaye de push direct sinon on met en attente
     suspend fun add(nom: String) {
-        val req = CreateLangueRequest(nom)
+        val req = LangueRequest(nom)
         try {
             val dto = api.create(req)
             dao.insertLangue(Langue(dto.langue_id, dto.nom))
@@ -44,7 +43,7 @@ class LangueRepository(
     }
 
     suspend fun update(langue: Langue) {
-        val req = UpdateLangueRequest(langue.nom)
+        val req = LangueRequest(langue.nom)
         try {
             val dto = api.update(langue.langue_id, req)
             dao.insertLangue(Langue(dto.langue_id, dto.nom))
@@ -82,12 +81,12 @@ class LangueRepository(
             try {
                 when (op.opType) {
                     OpType.CREATE -> {
-                        val req = gson.fromJson(op.payload, CreateLangueRequest::class.java)
+                        val req = gson.fromJson(op.payload, LangueRequest::class.java)
                         val dto = api.create(req)
                         dao.insertLangue(Langue(dto.langue_id, dto.nom))
                     }
                     OpType.UPDATE -> {
-                        val req = gson.fromJson(op.payload, UpdateLangueRequest::class.java)
+                        val req = gson.fromJson(op.payload, LangueRequest::class.java)
                         api.update(op.entityId!!, req)
                     }
                     OpType.DELETE -> {

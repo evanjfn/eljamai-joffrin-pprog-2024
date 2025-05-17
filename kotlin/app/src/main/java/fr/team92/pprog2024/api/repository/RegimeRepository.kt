@@ -2,8 +2,7 @@ package fr.team92.pprog2024.api.repository
 
 import com.google.gson.Gson
 import fr.team92.pprog2024.api.RegimesApi
-import fr.team92.pprog2024.api.request.CreateRegimeRequest
-import fr.team92.pprog2024.api.request.UpdateRegimeRequest
+import fr.team92.pprog2024.api.request.RegimeRequest
 import fr.team92.pprog2024.data.dao.PendingOpDao
 import fr.team92.pprog2024.data.dao.RegimeDao
 import fr.team92.pprog2024.data.entities.OpType
@@ -27,7 +26,7 @@ class RegimeRepository(
 
     // On essaye de push direct sinon on met en attente
     suspend fun add(nom: String) {
-        val req = CreateRegimeRequest(nom)
+        val req = RegimeRequest(nom)
         try {
             val dto = api.create(req)
             dao.insertRegime(Regime(dto.regime_id, dto.nom))
@@ -44,7 +43,7 @@ class RegimeRepository(
     }
 
     suspend fun update(regime: Regime) {
-        val req = UpdateRegimeRequest(regime.nom)
+        val req = RegimeRequest(regime.nom)
         try {
             val dto = api.update(regime.regime_id, req)
             dao.insertRegime(Regime(dto.regime_id, dto.nom))
@@ -82,12 +81,12 @@ class RegimeRepository(
             try {
                 when (op.opType) {
                     OpType.CREATE -> {
-                        val req = gson.fromJson(op.payload, CreateRegimeRequest::class.java)
+                        val req = gson.fromJson(op.payload, RegimeRequest::class.java)
                         val dto = api.create(req)
                         dao.insertRegime(Regime(dto.regime_id, dto.nom))
                     }
                     OpType.UPDATE -> {
-                        val req = gson.fromJson(op.payload, UpdateRegimeRequest::class.java)
+                        val req = gson.fromJson(op.payload, RegimeRequest::class.java)
                         api.update(op.entityId!!, req)
                     }
                     OpType.DELETE -> {

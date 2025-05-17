@@ -1,8 +1,7 @@
 package fr.team92.pprog2024.api
 
 import fr.team92.pprog2024.api.dto.ActivityDto
-import fr.team92.pprog2024.api.request.CreateActivityRequest
-import fr.team92.pprog2024.api.request.UpdateActivityRequest
+import fr.team92.pprog2024.api.request.ActivityRequest
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -15,12 +14,12 @@ interface ActivitiesApi {
     suspend fun getAll(): List<ActivityDto>
 
     @POST("activities")
-    suspend fun create(@Body req: CreateActivityRequest): ActivityDto
+    suspend fun create(@Body req: ActivityRequest): ActivityDto
 
     @PUT("activities/{id}")
     suspend fun update(
         @Path("id") id: Int,
-        @Body req: UpdateActivityRequest
+        @Body req: ActivityRequest
     ): ActivityDto
 
     @DELETE("activities/{id}")

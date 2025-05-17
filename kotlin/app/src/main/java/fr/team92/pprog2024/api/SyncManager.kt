@@ -4,6 +4,7 @@ import fr.team92.pprog2024.api.repository.ModeTransportRepository
 import fr.team92.pprog2024.api.repository.ActivityRepository
 import fr.team92.pprog2024.api.repository.AllergieRepository
 import fr.team92.pprog2024.api.repository.LangueRepository
+import fr.team92.pprog2024.api.repository.ParticipantRepository
 import fr.team92.pprog2024.api.repository.RegimeRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +23,7 @@ object SyncManager {
         modeTransportRepo: ModeTransportRepository,
         regimesRepo: RegimeRepository,
         activitiesRepo: ActivityRepository,
-        /* … etc. */
+        participantRepo: ParticipantRepository,
     ) {
         scope.launch {
             while (isActive) {
@@ -41,6 +42,9 @@ object SyncManager {
 
                     activitiesRepo.flushPending()
                     activitiesRepo.pullAll()
+
+                    participantRepo.flushPending()
+                    participantRepo.pullAll()
                 } catch (e: Exception) { }
                 delay(10_000L)
             }

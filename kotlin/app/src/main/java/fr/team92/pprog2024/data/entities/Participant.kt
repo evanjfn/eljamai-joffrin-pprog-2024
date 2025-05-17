@@ -6,7 +6,7 @@ import fr.team92.pprog2024.data.entities.enums.NiveauEnergie
 
 @Entity(tableName = "Participant")
 data class Participant(
-    @PrimaryKey(autoGenerate = true)
+    @PrimaryKey
     val participant_id: Int = 0,
     val nom: String,
     val budget: Int,
