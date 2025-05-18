@@ -17,6 +17,7 @@ import fr.team92.pprog2024.viewmodel.RecommendationViewModel
 fun RecommendationScreen(viewModel: RecommendationViewModel = viewModel()) {
     val participants by viewModel.participants.observeAsState(emptyList())
     val recommendation by viewModel.recommendation.observeAsState()
+    val activites by viewModel.activites.observeAsState(emptyList())
 
     var selectedIds by remember { mutableStateOf(setOf<Int>()) }
 
@@ -47,7 +48,7 @@ fun RecommendationScreen(viewModel: RecommendationViewModel = viewModel()) {
             onClick = {
                 // retrouver les Participant objets
                 val sel = participants.filter { selectedIds.contains(it.participant_id) }
-                viewModel.recommend(sel)
+                viewModel.recommend(sel, activites)
             },
             enabled = selectedIds.isNotEmpty()
         ) {

@@ -8,7 +8,6 @@ import fr.team92.pprog2024.data.dao.PendingOpDao
 import fr.team92.pprog2024.data.entities.ModeTransport
 import fr.team92.pprog2024.data.entities.OpType
 import fr.team92.pprog2024.data.entities.PendingOp
-import java.io.IOException
 
 class ModeTransportRepository(
     private val dao: ModeTransportDao,
@@ -30,7 +29,7 @@ class ModeTransportRepository(
         try {
             val dto = api.create(req)
             dao.insertModeTransport(ModeTransport(dto.mode_transport_id, dto.nom))
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             opDao.insert(
                 PendingOp(
                     opType = OpType.CREATE,
@@ -47,7 +46,7 @@ class ModeTransportRepository(
         try {
             val dto = api.update(mode.mode_transport_id, req)
             dao.insertModeTransport(ModeTransport(dto.mode_transport_id, dto.nom))
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             opDao.insert(
                 PendingOp(
                     opType = OpType.UPDATE,
@@ -63,7 +62,7 @@ class ModeTransportRepository(
         try {
             api.delete(mode.mode_transport_id)
             dao.deleteModeTransport(mode)
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             opDao.insert(
                 PendingOp(
                     opType = OpType.DELETE,
@@ -94,7 +93,7 @@ class ModeTransportRepository(
                     }
                 }
                 opDao.delete(op)
-            } catch (_: IOException) { /* on retente plus tard */ }
+            } catch (_: Exception) { /* on retente plus tard */ }
         }
     }
 }

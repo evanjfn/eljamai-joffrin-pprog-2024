@@ -2,6 +2,7 @@ package fr.team92.pprog2024.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.*
+import fr.team92.pprog2024.data.entities.Activite
 import fr.team92.pprog2024.data.entities.Participant
 import fr.team92.pprog2024.prolog.ActivIdeasService
 import fr.team92.pprog2024.prolog.toPrologTerm
@@ -15,6 +16,7 @@ import fr.team92.pprog2024.viewmodel.bdd.joins.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import android.util.Log
 
 class RecommendationViewModel(application: Application) : AndroidViewModel(application) {
     // ViewModels
@@ -49,7 +51,12 @@ class RecommendationViewModel(application: Application) : AndroidViewModel(appli
     private val _recommendation = MutableLiveData<Pair<String,Int>?>()
     val recommendation: LiveData<Pair<String,Int>?> = _recommendation
 
-    fun recommend(selected: List<Participant>) {
+    private val _activites = MediatorLiveData<List<Activite>>().apply {
+        addSource(activiteVM.activites) { value = it }
+    }
+    val activites: LiveData<List<Activite>> = _activites
+
+    fun recommend(selected: List<Participant>, activites: List<Activite>) {
         viewModelScope.launch {
             // On reset la session Prolog avant de faire quoi que ce soit
             ActivIdeasService.resetSession()
@@ -88,23 +95,21 @@ class RecommendationViewModel(application: Application) : AndroidViewModel(appli
             ActivIdeasService.syncParticipants(pTerms)
 
             // On parcourt la liste des activités
-            val aTerms = withContext(Dispatchers.IO) {
-                activiteVM.activites.value.orEmpty().map { a ->
-                    // On charge les données de chaque activité
-                    val creneaux = creneauxVM.fetch(a.activite_id).map { it.jour }
-                    val allerg   = allergActVM.fetch(a.activite_id).mapNotNull { allergieMap[it.allergie_id] }
-                    val regs     = regimeActVM.fetch(a.activite_id).mapNotNull { regimeMap[it.regime_id] }
-                    val modes    = modeActVM.fetch(a.activite_id).mapNotNull { modeMap[it.mode_transport_id] }
-                    val langs    = langueActVM.fetch(a.activite_id).mapNotNull { langueMap[it.langue_id] }
-                    // On crée le terme Prolog pour chaque activité
-                    a.toPrologTerm(
-                        creneaux          = creneaux,
-                        activiteAllergies = allerg,
-                        activiteRegimes   = regs,
-                        activiteModes     = modes,
-                        activiteLangues   = langs
-                    )
-                }
+            val aTerms = activites.map { a ->
+                // On charge les données de chaque activité
+                val creneaux = creneauxVM.fetch(a.activite_id).map { it.jour }
+                val allerg   = allergActVM.fetch(a.activite_id).mapNotNull { allergieMap[it.allergie_id] }
+                val regs     = regimeActVM.fetch(a.activite_id).mapNotNull { regimeMap[it.regime_id] }
+                val modes    = modeActVM.fetch(a.activite_id).mapNotNull { modeMap[it.mode_transport_id] }
+                val langs    = langueActVM.fetch(a.activite_id).mapNotNull { langueMap[it.langue_id] }
+                // On crée le terme Prolog pour chaque activité
+                a.toPrologTerm(
+                    creneaux          = creneaux,
+                    activiteAllergies = allerg,
+                    activiteRegimes   = regs,
+                    activiteModes     = modes,
+                    activiteLangues   = langs
+                )
             }
             // On envoie les activités au serveur Prolog
             ActivIdeasService.syncActivities(aTerms)

@@ -8,7 +8,6 @@ import fr.team92.pprog2024.data.dao.RegimeDao
 import fr.team92.pprog2024.data.entities.OpType
 import fr.team92.pprog2024.data.entities.PendingOp
 import fr.team92.pprog2024.data.entities.Regime
-import java.io.IOException
 
 class RegimeRepository(
     private val dao: RegimeDao,
@@ -30,7 +29,7 @@ class RegimeRepository(
         try {
             val dto = api.create(req)
             dao.insertRegime(Regime(dto.regime_id, dto.nom))
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             opDao.insert(
                 PendingOp(
                     opType = OpType.CREATE,
@@ -47,7 +46,7 @@ class RegimeRepository(
         try {
             val dto = api.update(regime.regime_id, req)
             dao.insertRegime(Regime(dto.regime_id, dto.nom))
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             opDao.insert(
                 PendingOp(
                     opType = OpType.UPDATE,
@@ -63,7 +62,7 @@ class RegimeRepository(
         try {
             api.delete(regime.regime_id)
             dao.deleteRegime(regime)
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             opDao.insert(
                 PendingOp(
                     opType = OpType.DELETE,
@@ -94,7 +93,7 @@ class RegimeRepository(
                     }
                 }
                 opDao.delete(op)
-            } catch (_: IOException) { /* on retente plus tard */ }
+            } catch (_: Exception) { /* on retente plus tard */ }
         }
     }
 }

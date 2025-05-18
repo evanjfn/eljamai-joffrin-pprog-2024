@@ -23,7 +23,6 @@ import fr.team92.pprog2024.data.entities.joins.ActiviteCreneaux
 import fr.team92.pprog2024.data.entities.joins.ActiviteLangues
 import fr.team92.pprog2024.data.entities.joins.ActiviteModesTransport
 import fr.team92.pprog2024.data.entities.joins.ActiviteRegimes
-import java.io.IOException
 
 class ActivityRepository(
     private val dao: ActiviteDao,
@@ -46,7 +45,7 @@ class ActivityRepository(
         try {
             api.create(request)
             pullAll()
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             opDao.insert(
                 PendingOp(
                     opType = OpType.CREATE,
@@ -77,7 +76,7 @@ class ActivityRepository(
         try {
             api.update(id, request)
             pullAll()
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             opDao.insert(
                 PendingOp(
                     opType = OpType.UPDATE,
@@ -110,7 +109,7 @@ class ActivityRepository(
         try {
             api.delete(activity.activite_id)
             dao.deleteActivite(activity)
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             opDao.insert(
                 PendingOp(
                     opType = OpType.DELETE,
@@ -140,7 +139,7 @@ class ActivityRepository(
                     }
                 }
                 opDao.delete(op)
-            } catch (_: IOException) { }
+            } catch (_: Exception) { }
         }
     }
 

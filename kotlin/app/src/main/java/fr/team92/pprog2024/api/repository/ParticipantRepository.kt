@@ -27,7 +27,6 @@ import fr.team92.pprog2024.data.entities.joins.ParticipantLangues
 import fr.team92.pprog2024.data.entities.joins.ParticipantModesTransport
 import fr.team92.pprog2024.data.entities.joins.ParticipantPreferences
 import fr.team92.pprog2024.data.entities.joins.ParticipantPreferencesAlimentaires
-import java.io.IOException
 
 class ParticipantRepository(
     private val dao: ParticipantDao,
@@ -53,7 +52,7 @@ class ParticipantRepository(
         try {
             api.create(request)
             pullAll()
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             opDao.insert(
                 PendingOp(
                     opType = OpType.CREATE,
@@ -81,7 +80,7 @@ class ParticipantRepository(
         try {
             api.update(id, request)
             pullAll()
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             opDao.insert(
                 PendingOp(
                     opType = OpType.UPDATE,
@@ -111,7 +110,7 @@ class ParticipantRepository(
         try {
             api.delete(participant.participant_id)
             dao.deleteParticipant(participant)
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             opDao.insert(
                 PendingOp(
                     opType = OpType.DELETE,
@@ -140,7 +139,7 @@ class ParticipantRepository(
                     }
                 }
                 opDao.delete(op)
-            } catch (_: IOException) { }
+            } catch (_: Exception) { }
         }
     }
 
